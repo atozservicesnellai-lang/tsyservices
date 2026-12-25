@@ -1,0 +1,16 @@
+{
+  "name": "TSY Services – Thisayanvilai",
+  "short_name": "TSY Services",
+  "description": "Your nearby service partner in Thisayanvilai – electrician, plumber, driver, mechanic, SIM, FASTag and more.",
+  "start_url": "home.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1e1e1e",
+  "theme_color": "#1e1e1e",
+  "lang": "en-IN",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
