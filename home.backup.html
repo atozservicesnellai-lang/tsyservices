@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#102a56" />
+  <title>TSY Services | All Services</title>
+  <style>
+    :root {
+      --navy: #102a56;
+      --blue: #1769e0;
+      --yellow: #ffc928;
+      --ink: #17243b;
+      --muted: #6d7890;
+      --surface: #ffffff;
+      --page: #f3f6fb;
+      --line: #e7edf5;
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--page);
+      color: var(--ink);
+    }
+    .topbar {
+      background: var(--navy);
+      color: white;
+      padding: 15px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 4px 18px #102a5620;
+    }
+    .top-inner {
+      max-width: 1180px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      object-fit: cover;
+      background: white;
+      border: 2px solid #ffffff40;
+      flex-shrink: 0;
+    }
+    .brand-copy { min-width: 0; }
+    .brand-name {
+      font-size: 20px;
+      line-height: 1.1;
+      font-weight: 850;
+      letter-spacing: .4px;
+    }
+    .brand-name span { color: var(--yellow); }
+    .brand-tagline {
+      color: #c8d8f3;
+      font-size: 11px;
+      margin-top: 5px;
+      letter-spacing: .7px;
+    }
+    .header-pill {
+      margin-left: auto;
+      background: #ffffff15;
+      border: 1px solid #ffffff25;
+      padding: 9px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    main { max-width: 1180px; margin: auto; padding: 22px 16px 36px; }
+    .hero {
+      background: linear-gradient(120deg, #102a56, #1769e0);
+      color: white;
+      border-radius: 22px;
+      padding: 25px 22px;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+    .hero:after {
+      content: "⚡";
+      position: absolute;
+      right: 16px;
+      bottom: -25px;
+      font-size: 115px;
+      opacity: .12;
+      transform: rotate(-12deg);
+    }
+    .hero-label {
+      color: var(--yellow);
+      text-transform: uppercase;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.6px;
+    }
+    .hero h1 { margin: 9px 0 8px; font-size: clamp(24px, 5vw, 36px); line-height: 1.15; }
+    .hero p { margin: 0; color: #dce8ff; font-size: 14px; max-width: 520px; line-height: 1.55; }
+    .search-wrap { margin: 0 0 20px; }
+    .search {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: white;
+      padding: 15px 16px;
+      border-radius: 14px;
+      outline: none;
+      font-size: 15px;
+      box-shadow: 0 4px 16px #102a5608;
+    }
+    .search:focus { border-color: var(--blue); box-shadow: 0 0 0 3px #1769e018; }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 5px 2px 14px;
+    }
+    .section-head h2 { margin: 0; font-size: 20px; }
+    .count { color: var(--muted); font-size: 12px; font-weight: 700; }
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .service-card {
+      background: var(--surface);
+      border: 1px solid #e8edf5;
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      box-shadow: 0 5px 18px #152e5308;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .service-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px #152e5315; }
+    .image-box { position: relative; background: #eaf0f8; aspect-ratio: 1.25 / 1; overflow: hidden; }
+    .image-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .service-number {
+      position: absolute; top: 9px; left: 9px;
+      background: #102a56e8; color: white;
+      border-radius: 999px; padding: 5px 8px;
+      font-size: 10px; font-weight: 800;
+    }
+    .card-content { padding: 12px 11px 11px; display: flex; flex-direction: column; flex: 1; }
+    .card-content h3 { margin: 0 0 9px; font-size: 14px; line-height: 1.3; min-height: 36px; }
+    .features { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 6px; }
+    .features li { color: #65728a; font-size: 11px; line-height: 1.25; }
+    .features li:before { content: "✓"; color: #16804a; font-weight: 900; margin-right: 5px; }
+    .book-btn {
+      border: 0; width: 100%; margin-top: auto;
+      background: var(--blue); color: white;
+      border-radius: 10px; padding: 11px 8px;
+      font-size: 12px; font-weight: 800; cursor: pointer;
+      transition: background .15s ease;
+    }
+    .book-btn:hover { background: #0e55bd; }
+    .book-btn span { color: var(--yellow); margin-left: 4px; }
+    .empty { display: none; text-align: center; padding: 30px 10px; color: var(--muted); }
+    footer { text-align: center; color: #8792a6; font-size: 12px; padding: 24px 10px 6px; }
+    @media (min-width: 600px) {
+      main { padding: 28px 22px 42px; }
+      .services-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+      .card-content { padding: 16px; }
+      .card-content h3 { font-size: 17px; min-height: 0; }
+      .features li { font-size: 13px; }
+      .book-btn { font-size: 14px; padding: 13px; }
+      .image-box { aspect-ratio: 1.4 / 1; }
+    }
+    @media (min-width: 900px) {
+      .services-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .hero { padding: 34px; }
+      .header-pill { font-size: 13px; }
+    }
+    @media (max-width: 360px) {
+      main { padding: 16px 10px 28px; }
+      .topbar { padding: 12px; }
+      .brand-logo { width: 42px; height: 42px; }
+      .brand-name { font-size: 17px; }
+      .header-pill { font-size: 10px; padding: 8px; }
+      .services-grid { gap: 9px; }
+      .card-content { padding: 10px 9px; }
+      .card-content h3 { font-size: 12px; }
+      .features li { font-size: 10px; }
+      .book-btn { font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-inner">
+      <img class="brand-logo" src="https://thisaiatoz.vercel.app/logo.jpeg" alt="TSY Services logo"
+           onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='grid';" />
+      <div id="logoFallback" style="display:none;width:48px;height:48px;border-radius:14px;background:#ffc928;color:#102a56;place-items:center;font-weight:900;">TSY</div>
+      <div class="brand-copy">
+        <div class="brand-name"><span>TSY</span> SERVICES</div>
+        <div class="brand-tagline">YOUR NEARBY SERVICE PARTNER</div>
+      </div>
+      <div class="header-pill">🛠️ All Services</div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-label">One app • Every service</div>
+      <h1>Services made simple.</h1>
+      <p>Find trusted local services, choose what you need, and book in just a few taps.</p>
+    </section>
+
+    <div class="search-wrap">
+      <input class="search" id="serviceSearch" type="search" placeholder="🔍  Search electrician, plumber, vehicle..." aria-label="Search services" />
+    </div>
+
+    <div class="section-head">
+      <h2>All Services</h2>
+      <span class="count" id="serviceCount">13 services</span>
+    </div>
+
+    <section class="services-grid" id="servicesGrid">
+      <article class="service-card" data-name="electrician wiring repair installation">
+        <div class="image-box"><img src="https://thisaiatoz.vercel.app/e.jpeg" alt="Electrician service" loading="lazy"><span class="service-number">01</span></div>
+        <div class="card-content"><h3>Electrician</h3><ul class="features"><li>Wiring ⚡</li><li>Repair 🔌</li><li>Installation 🧰</li></ul><button class="book-btn" onclick="bookService('Electrician')">Book Now <span>→</span></button></div>
+      </article>
+      <article class="service-card" data-name="plumber pipe fix leakage bathroom">
+        <div class="image-box"><img src="https://thisaiatoz.vercel.app/p.jpeg" alt="Plumber service" loading="lazy"><span class="service-number">02</span></div>
+        <div class="card-content"><h3>Plumber</h3><ul class="features"><li>Pipe Fix 🚰</li><li>Leakage 🔧</li><li>Bathroom 🚿</li></ul><button class="book-btn" onclick="bookService('Plumber')">Book Now <span>→</span></button></div>
+      </article>
+      <article class="service-card" data-name="house shifting packing moving safe">
+        <div class="image-box"><img src="https://thisaiatoz.vercel.app/hs.jpeg" alt="House shifting service" loading="lazy"><span class="service-number">03</span></div>
+        <div class="card-content"><h3>House Shifting</h3><ul class="features"><li>Packing 📦</li><li>Moving 🚛</li><li>Safe 🛡️</li></ul><button class="book-btn" onclick="bookService('House Shifting')">Book Now <span>→</span></button></div>
+      </article>
+      <article class="service-card" data-name="acting driver verified trips safe">
+        <div class="image-box"><img src="https://thisaiatoz.vercel.app/ac.jpeg" alt="Acting driver service" loading="lazy"><span class="service-number">04</span></div>
+        <div class="card-content"><h3>Acting Driver</h3><ul class="features"><li>Verified 👨‍✈️</li><li>Trips 🚗</li><li>Safe 🛣️</li></ul><button class="book-btn" onclick="bookService('Acting Driver')">Book Now <span>→</span></button></div>
+      </article>
+      <article class="service-card" data-name="rental vehicle bike car hourly budget">
+        <div class="image-box"><img src="https://thisaiatoz.vercel.app/rc.png" alt="Rental vehicle service" loading="lazy"><span class="service-number">05</span></div>
+        <div class="card-content"><h3>Rental Vehicle</h3><ul class="features"><li>Bike / Car 🏍️🚗</li><li>Hourly ⏱️</li><li>Budget 💸</li></ul><button class="book-btn" onclick="bookService('Rental Vehicle')">Book Now <span>→</span></button></div>
+      </article>
+      <article class="service-card" data-name="vehicle with driver trips comfort 24/7">
+        <div class="image-box"><img src="https://thisaiatoz.vercel.app/cwd.jpeg" alt="Vehicle with driver service" loading="lazy"><span class="service-number">06</span></div>
+        <div class="card-content"><h3>Vehicle With Driver</h3><ul class="features"><li>Trips 🛣️</li><li>Comfort 🪑</li><li>24/7 🔥</li></ul><button class="book-btn" onclick="bookService('Vehicle With Driver')">Book Now <span>→</span></button></div>
+      </article>
+      <article class="service-card" data-name="two wheeler mechanic repair oil brake bike">
+        <div class="image-box"><img src="https://thisaiatoz.vercel.app/bwm.jpeg" alt="Two wheeler mechanic" loading="lazy"><span class="service-number">07</span></div>
+        <div class="card-content"><h3>Two Wheeler Mechanic</h3><ul class="features"><li>Repair 🏍️</li><li>Oil 🛢️</li><li>Brake 🛑</li></ul><button class="book-btn" onclick="bookService('Two Wheeler Mechanic')">Book Now <span>→</span></button></div>
+      </article>
+      <article class="service-card" data-name="four wheeler mechanic car battery engine">
+        <div class="image-box"><img src="https://thisaiatoz.vercel.app/cwm.jpeg" alt="Four wheeler mechanic" loading="lazy"><span class="service-number">08</span></div>
+        <div class="card-content"><h3>Four Wheeler Mechanic</h3><ul class="features"><li>Car 🚗</li><li>Battery 🔋</li><li>Engine 🔧</li></ul><button class="book-btn" onclick="bookService('Four Wheeler Mechanic')">Book Now <span>→</span></button></div>
+      </article>
+      <article class="service-card" data-name="sim service activation replace fast mobile">
+        <div class="image-box"><img src="https://thisaiatoz.vercel.app/s.png" alt="SIM service" loading="lazy"><span class="service-number">09</span></div>
+        <div class="card-content"><h3>SIM Service</h3><ul class="features"><li>Activation 📱</li><li>Replace 🔄</li><li>Fast ⚡</li></ul><button class="book-btn" onclick="bookService('SIM Service')">Book Now <span>→</span></button></div>
+      </article>
+      <article class="service-card" data-name="car bike wash shine doorstep">
+        <div class="image-box"><img src="https://thisaiatoz.vercel.app/cw.png" alt="Car and bike wash" loading="lazy"><span class="service-number">10</span></div>
+        <div class="card-content"><h3>Car &amp; Bike Wash</h3><ul class="features"><li>Wash 🚿</li><li>Shine ✨</li><li>Doorstep 🏠</li></ul><button class="book-btn" onclick="bookService('Car & Bike Wash')">Book Now <span>→</span></button></div>
+      </article>
+      <article class="service-card" data-name="fastag service apply recharge toll">
+        <div class="image-box"><img src="https://thisaiatoz.vercel.app/f.png" alt="FASTag service" loading="lazy"><span class="service-number">11</span></div>
+        <div class="card-content"><h3>FASTag Service</h3><ul class="features"><li>Apply 💳</li><li>Recharge 🔄</li><li>Toll 🛣️</li></ul><button class="book-btn" onclick="bookService('FASTag Service')">Book Now <span>→</span></button></div>
+      </article>
+      <article class="service-card" data-name="home interior design cupboard modern">
+        <div class="image-box"><img src="https://thisaiatoz.vercel.app/h.png" alt="Home interior service" loading="lazy"><span class="service-number">12</span></div>
+        <div class="card-content"><h3>Home Interior</h3><ul class="features"><li>Design 🏠</li><li>Cupboard 🪵</li><li>Modern 🎨</li></ul><button class="book-btn" onclick="bookService('Home Interior')">Book Now <span>→</span></button></div>
+      </article>
+      <article class="service-card" data-name="mobile service repair accessories buy sell">
+        <div class="image-box"><img src="https://thisaiatoz.vercel.app/m.png" alt="Mobile service" loading="lazy"><span class="service-number">13</span></div>
+        <div class="card-content"><h3>Mobile Service</h3><ul class="features"><li>Repair 📱</li><li>Accessories 🎧</li><li>Buy / Sell 💰</li></ul><button class="book-btn" onclick="bookService('Mobile Service')">Book Now <span>→</span></button></div>
+      </article>
+    </section>
+    <div class="empty" id="emptyState">No services found. Try another search.</div>
+    <footer>© <span id="year"></span> TSY Services · Your nearby service partner</footer>
+  </main>
+
+  <script>
+    const searchInput = document.getElementById('serviceSearch');
+    const cards = [...document.querySelectorAll('.service-card')];
+    const count = document.getElementById('serviceCount');
+    const empty = document.getElementById('emptyState');
+
+    searchInput.addEventListener('input', () => {
+      const query = searchInput.value.trim().toLowerCase();
+      let visible = 0;
+      cards.forEach(card => {
+        const match = card.dataset.name.includes(query) || card.innerText.toLowerCase().includes(query);
+        card.style.display = match ? 'flex' : 'none';
+        if (match) visible++;
+      });
+      count.textContent = `${visible} service${visible === 1 ? '' : 's'}`;
+      empty.style.display = visible ? 'none' : 'block';
+    });
+
+    function bookService(serviceName) {
+      // Replace this with your booking page route, for example:
+      // window.location.href = `booking.html?service=${encodeURIComponent(serviceName)}`;
+      alert(`You selected ${serviceName}. Connect this button to your booking form to continue.`);
+    }
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

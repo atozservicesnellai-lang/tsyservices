@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#1e1e1e" />
+<title>TSY Services | All Services</title>
+<style>
+  :root {
+    --gold: #c9a800; --gold-hover: #e0bc00;
+    --black: #1e1e1e; --black-deep: #151515;
+    --surface: #262626; --surface-2: #2f2f2f;
+    --ink: #f5f5f0; --muted: #a8a8a0; --line: #383838;
+    --wrap: 1100px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif; background: var(--black); color: var(--ink); }
+  body.locked { overflow: hidden; }
+  .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 14px; }
+
+  /* ---------- Navbar (compact) ---------- */
+  .topbar { background: var(--black-deep); position: sticky; top: 0; z-index: 20; border-bottom: 2px solid var(--gold); }
+  .top-inner { display: flex; align-items: center; gap: 12px; height: 70px; }
+  .brand-logo { width: 52px; height: 52px; border-radius: 9px; object-fit: cover; background: var(--gold); flex-shrink: 0; }
+  .logo-fallback { display: none; width: 52px; height: 52px; border-radius: 9px; background: var(--gold); color: var(--black); place-items: center; font-weight: 900; font-size: 11px; flex-shrink: 0; }
+  .brand-copy { min-width: 0; }
+  .brand-name { font-size: 19px; line-height: 1; font-weight: 850; letter-spacing: .5px; white-space: nowrap; }
+  .brand-name span { color: var(--gold); }
+  .brand-tagline { color: var(--muted); font-size: 10.5px; margin-top: 5px; letter-spacing: .6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .join-btn { margin-left: auto; background: var(--gold); color: var(--black); border: 0; padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 800; white-space: nowrap; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 5px; transition: background .15s, transform .15s; }
+  .join-btn:hover { background: var(--gold-hover); transform: translateY(-1px); }
+  .brand-logo { border-radius: 50%; background: #000; border: 1.5px solid var(--gold); }
+
+  /* ---------- Splash screen ---------- */
+  .splash { position: fixed; inset: 0; z-index: 100; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity .45s ease, visibility .45s; }
+  .splash.hide { opacity: 0; visibility: hidden; }
+  .splash img { width: min(190px, 48vw); height: auto; border-radius: 50%; animation: pop .7s ease both; }
+  @keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .splash-bar { width: min(200px, 55vw); height: 3px; background: #2a2a2a; border-radius: 3px; overflow: hidden; margin-top: 28px; }
+  .splash-bar span { display: block; height: 100%; width: 0; background: var(--gold); border-radius: 3px; animation: load 2.8s ease-in-out forwards; }
+  @keyframes load { to { width: 100%; } }
+  .splash-copy { position: absolute; bottom: 22px; left: 0; right: 0; text-align: center; color: #8a8a82; font-size: 10.5px; letter-spacing: .4px; }
+
+  /* ---------- First-visit welcome (name + mobile) ---------- */
+  .gate { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 16px; background: radial-gradient(circle at 50% 0%, #3d340066, transparent 60%), #000000f2; }
+  .gate[hidden] { display: none; }
+  .gate-card { width: 100%; max-width: 360px; background: var(--black); border: 1px solid var(--line); border-top: 3px solid var(--gold); border-radius: 16px; padding: 22px 18px 16px; text-align: center; box-shadow: 0 20px 60px #000c; animation: popIn .25s ease both; }
+  .gate-card img { width: 78px; height: 78px; border-radius: 50%; margin-bottom: 8px; }
+  .gate-card h2 { margin: 0 0 4px; font-size: 19px; }
+  .gate-card h2 span { color: var(--gold); }
+  .gate-card > p { margin: 0 0 14px; color: var(--muted); font-size: 12.5px; }
+  .gate-card .field { text-align: left; }
+  .gate-card .wa-btn { margin-top: 8px; }
+
+  /* ---------- Forms (booking / join team) ---------- */
+  .form-overlay { position: fixed; inset: 0; z-index: 70; background: #000000c8; display: none; align-items: center; justify-content: center; padding: 16px; }
+  .form-overlay.open { display: flex; animation: fade .18s ease; }
+  .form-card { background: var(--black); border: 1px solid var(--line); border-top: 3px solid var(--gold); border-radius: 14px; width: 100%; max-width: 400px; max-height: 96vh; overflow: auto; padding: 14px 14px 12px; position: relative; }
+  .form-card .close-btn { top: 8px; right: 8px; width: 30px; height: 30px; font-size: 15px; }
+  .form-card h3 { margin: 0 34px 2px 0; font-size: 17px; }
+  .form-card h3 span { color: var(--gold); }
+  .form-sub { margin: 0 0 10px; color: var(--muted); font-size: 11.5px; line-height: 1.4; }
+  .field { margin-bottom: 8px; min-width: 0; }
+  .field label { display: block; font-size: 11px; font-weight: 700; margin-bottom: 3px; color: #deded6; }
+  .field label i { color: var(--gold); font-style: normal; }
+  .field input, .field select, .field textarea { width: 100%; background: var(--surface); border: 1px solid var(--line); color: var(--ink); border-radius: 8px; padding: 7px 9px; font-size: 13.5px; font-family: inherit; outline: none; height: 34px; }
+  .field textarea { resize: none; height: 50px; line-height: 1.35; }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px #c9a80026; }
+  .field.bad input, .field.bad select, .field.bad textarea { border-color: #e5484d; }
+  .field .err { display: none; color: #ff6b6b; font-size: 10.5px; margin-top: 2px; }
+  .field.bad .err { display: block; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .phone-wrap { display: flex; }
+  .phone-wrap b { background: var(--surface-2); border: 1px solid var(--line); border-right: 0; border-radius: 8px 0 0 8px; padding: 0 7px; font-size: 12.5px; color: var(--muted); font-weight: 600; display: grid; place-items: center; height: 34px; }
+  .phone-wrap input { border-radius: 0 8px 8px 0; }
+  .wa-btn { width: 100%; border: 0; background: var(--gold); color: var(--black); border-radius: 9px; padding: 11px; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 4px; }
+  .wa-btn:hover { background: var(--gold-hover); }
+  .wa-btn.green { background: #25d366; color: #06240f; }
+  .wa-btn.green:hover { background: #2ee673; }
+  .wa-btn[disabled] { opacity: .6; cursor: wait; }
+  .form-note { text-align: center; color: var(--muted); font-size: 10.5px; margin-top: 7px; }
+  .view[hidden] { display: none !important; }
+  /* confirm step */
+  .summary { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 4px 12px; margin-bottom: 10px; }
+  .summary div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 12.5px; }
+  .summary div:last-child { border-bottom: 0; }
+  .summary dt { color: var(--muted); flex-shrink: 0; }
+  .summary dd { margin: 0; text-align: right; font-weight: 600; word-break: break-word; }
+  .btn-row { display: flex; gap: 8px; }
+  .btn-row .ghost-btn { padding: 11px 14px; }
+  .btn-row .wa-btn { margin-top: 0; }
+  /* success step */
+  .success { text-align: center; padding: 8px 4px 4px; }
+  .tick { width: 62px; height: 62px; border-radius: 50%; background: var(--gold); color: var(--black); display: grid; place-items: center; margin: 4px auto 12px; font-size: 32px; font-weight: 900; animation: pop .4s ease both; }
+  .success h3 { margin: 0 0 6px; font-size: 19px; }
+  .success p { color: #cfcfc8; font-size: 13px; line-height: 1.5; margin: 0 0 12px; }
+  .ref-box { display: inline-flex; align-items: center; gap: 8px; background: #c9a8001a; border: 1px dashed var(--gold); color: var(--gold); border-radius: 10px; padding: 9px 14px; font: 800 17px/1 ui-monospace, Consolas, monospace; letter-spacing: 1px; margin-bottom: 12px; cursor: pointer; }
+  .ref-box small { font: 600 10px Inter, sans-serif; color: var(--muted); letter-spacing: 0; }
+  .contact-line { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+  .contact-line a { color: var(--gold); font-weight: 800; text-decoration: none; }
+  /* always a centred popup — phone and laptop */
+  .form-overlay { align-items: center; justify-content: center; }
+  .form-card { margin: auto; box-shadow: 0 20px 60px #000c; animation: popIn .22s ease both; }
+  @keyframes popIn { from { transform: scale(.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @media (max-width: 559px) {
+    .form-overlay { padding: 10px; }
+    .form-card { max-height: calc(100dvh - 20px); padding: 13px 12px 11px; }
+    .field input, .field select, .field textarea { font-size: 16px; }   /* stops iPhone zoom */
+  }
+  @media (max-width: 400px) { .join-btn .jt { display: none; } }
+  @media (max-width: 330px) { .row2 { grid-template-columns: 1fr; } }
+
+  /* ---------- Page ---------- */
+  main.wrap { padding-top: 28px; padding-bottom: 30px; }
+  /* Yellow banner */
+  .hero { background: linear-gradient(120deg, #c9a800 0%, #e0bc00 60%, #f2d23a 100%); color: #1e1e1e; border-radius: 14px; padding: 12px 18px; margin-bottom: 14px; position: relative; overflow: hidden; box-shadow: 0 10px 28px #c9a80026; }
+  .hero:before { content: ""; position: absolute; right: -40px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: #ffffff22; }
+  .hero:after { content: "⚡"; position: absolute; right: 16px; bottom: -12px; font-size: 62px; opacity: .22; transform: rotate(-12deg); }
+  .hero > * { position: relative; z-index: 1; }
+  .hero-label { display: inline-block; background: #1e1e1e; color: var(--gold); text-transform: uppercase; font-size: 9px; font-weight: 800; letter-spacing: 1.3px; padding: 3px 8px; border-radius: 999px; }
+  .hero h1 { margin: 5px 0 3px; font-size: clamp(18px, 3.4vw, 24px); line-height: 1.15; color: #1e1e1e; }
+  .hero .hi { font-size: 12px; font-weight: 700; color: #1e1e1e; margin-left: 6px; }
+  .hero .hi a { color: #1e1e1e; opacity: .7; font-weight: 600; margin-left: 4px; cursor: pointer; text-decoration: underline; }
+  .hero h1 em { font-style: normal; color: #1e1e1e; background: linear-gradient(transparent 60%, #ffffffa0 60%); padding: 0 3px; }
+  .hero p { margin: 0; color: #2b2600; font-size: 12.5px; max-width: 560px; line-height: 1.4; font-weight: 500; }
+  .search { width: 100%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 11px 14px; border-radius: 11px; outline: none; font-size: 14px; margin-bottom: 14px; }
+  .search::placeholder { color: #8a8a82; }
+  .search:focus { border-color: var(--gold); box-shadow: 0 0 0 3px #c9a80030; }
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; margin: 0 2px 10px; }
+  .section-head h2 { margin: 0; font-size: 17px; }
+  .count { color: var(--gold); font-size: 12px; font-weight: 700; }
+
+  /* ---------- Compact cards ---------- */
+  .services-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .service-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; cursor: pointer; transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
+  .service-card:hover, .service-card:focus-visible { transform: translateY(-2px); border-color: var(--gold); box-shadow: 0 8px 20px #c9a8001f; outline: none; }
+  .image-box { position: relative; aspect-ratio: 16 / 10; background: var(--surface-2); overflow: hidden; }
+  .image-box img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s ease; }
+  .service-card:hover .image-box img { transform: scale(1.06); }
+  .service-number { position: absolute; top: 6px; left: 6px; background: var(--gold); color: var(--black); border-radius: 999px; padding: 3px 7px; font-size: 9px; font-weight: 900; }
+  .view-hint { position: absolute; right: 6px; bottom: 6px; background: #000000b0; color: var(--gold); font-size: 9px; font-weight: 700; padding: 3px 7px; border-radius: 999px; opacity: 0; transition: opacity .16s; }
+  .service-card:hover .view-hint { opacity: 1; }
+  .card-content { padding: 9px 10px 10px; display: flex; flex-direction: column; flex: 1; gap: 4px; }
+  .card-content h3 { margin: 0; font-size: 13px; line-height: 1.25; }
+  .card-content p { margin: 0 0 6px; color: var(--muted); font-size: 11px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .book-btn { border: 0; width: 100%; margin-top: auto; background: var(--gold); color: var(--black); border-radius: 8px; padding: 8px 6px; font-size: 12px; font-weight: 800; cursor: pointer; font-family: inherit; }
+  .book-btn:hover { background: var(--gold-hover); }
+  .empty { display: none; text-align: center; padding: 24px 10px; color: var(--muted); font-size: 13px; }
+  footer { text-align: center; color: var(--muted); font-size: 11px; padding: 18px 10px 4px; border-top: 1px solid var(--line); margin-top: 22px; }
+  footer b { color: var(--gold); }
+
+  /* ---------- Detail view (product-page style) ---------- */
+  .overlay { position: fixed; inset: 0; background: #000000c0; z-index: 50; display: none; align-items: center; justify-content: center; padding: 16px; }
+  .overlay.open { display: flex; animation: fade .18s ease; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  .detail { background: var(--black); border: 1px solid var(--line); border-radius: 16px; width: 100%; max-width: 920px; max-height: 92vh; overflow: auto; position: relative; display: grid; grid-template-columns: 1fr; }
+  .close-btn { position: absolute; top: 10px; right: 10px; z-index: 2; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: #1e1e1ee6; color: var(--ink); font-size: 18px; cursor: pointer; }
+  .close-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .detail-media { position: relative; background: var(--surface-2); aspect-ratio: 16 / 10; }
+  .detail-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .detail-body { padding: 18px 18px 20px; }
+  .crumb { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+  .crumb b { color: var(--gold); font-weight: 700; }
+  .detail-body h2 { margin: 0 0 6px; font-size: 22px; line-height: 1.2; }
+  .detail-tagline { margin: 0 0 12px; color: #d6d6cf; font-size: 13.5px; line-height: 1.5; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .chip { background: #c9a8001a; color: var(--gold); border: 1px solid #c9a80055; border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700; }
+  .block { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+  .block h4 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--gold); }
+  .points { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .points li { position: relative; padding-left: 22px; font-size: 13px; line-height: 1.45; color: #e4e4dd; }
+  .points li:before { content: "✓"; position: absolute; left: 0; top: 0; width: 16px; height: 16px; border-radius: 50%; background: var(--gold); color: var(--black); font-size: 10px; font-weight: 900; display: grid; place-items: center; margin-top: 1px; }
+  .points li b { color: var(--ink); }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .step { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px; text-align: center; font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+  .step span { display: grid; place-items: center; width: 24px; height: 24px; margin: 0 auto 6px; border-radius: 50%; background: var(--gold); color: var(--black); font-weight: 900; font-size: 12px; }
+  .detail-actions { display: flex; gap: 8px; margin-top: 16px; position: sticky; bottom: -20px; background: var(--black); padding: 10px 0; }
+  .detail-actions .book-btn { padding: 12px; font-size: 14px; }
+  .ghost-btn { flex: 0 0 auto; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .ghost-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+  @media (min-width: 560px) { .services-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 820px) {
+    .wrap { padding: 0 20px; }
+    .services-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .card-content h3 { font-size: 14px; }
+    .card-content p { font-size: 12px; }
+    .detail { grid-template-columns: 1fr 1.1fr; }
+    .detail-media { aspect-ratio: auto; min-height: 100%; }
+    .detail-media img { position: absolute; inset: 0; }
+    .detail-body { padding: 24px 24px 22px; }
+  }
+  @media (min-width: 1040px) { .services-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  @media (max-width: 559px) {
+    .overlay { padding: 0; align-items: flex-end; }
+    .detail { border-radius: 16px 16px 0 0; max-height: 94vh; }
+    .top-inner { height: 62px; gap: 10px; }
+    .brand-logo, .logo-fallback { width: 44px; height: 44px; }
+    .brand-name { font-size: 16.5px; }
+    .brand-tagline { font-size: 9.5px; }
+  }
+  @media (max-width: 360px) {
+    .wrap { padding: 0 10px; }
+    .brand-name { font-size: 13px; }
+    .brand-tagline { font-size: 8px; letter-spacing: .3px; }
+    .header-pill { font-size: 10px; padding: 5px 8px; }
+    .services-grid { gap: 8px; }
+    .steps { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body class="locked">
+<!-- Splash screen (3 seconds) -->
+<div class="splash" id="splash" aria-hidden="true">
+  <img src="logo-512.jpg" alt="TSY Services" />
+  <div class="splash-bar"><span></span></div>
+  <div class="splash-copy">© 2027 TSY Services. All rights reserved.</div>
+</div>
+
+<!-- First visit: ask name + mobile once -->
+<div class="gate" id="gate" hidden>
+  <form class="gate-card" id="gateForm" novalidate>
+    <img src="logo-512.jpg" alt="TSY Services" />
+    <h2>Welcome to <span>TSY Services</span></h2>
+    <p>Enter your name and mobile number to continue.</p>
+    <div class="field"><label for="gName">Your name <i>*</i></label><input id="gName" autocomplete="name" placeholder="Your name" /><div class="err"></div></div>
+    <div class="field"><label for="gPhone">Mobile number <i>*</i></label>
+      <div class="phone-wrap"><b>+91</b><input id="gPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit number" autocomplete="tel-national" /></div><div class="err"></div></div>
+    <button class="wa-btn" id="gateBtn">Continue →</button>
+    <div class="form-note">🔒 Asked only once — we use it to fill your bookings faster.</div>
+  </form>
+</div>
+
+<header class="topbar">
+  <div class="wrap top-inner">
+    <img class="brand-logo" src="logo-512.jpg" alt="TSY Services logo"
+         onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='grid';" />
+    <div class="logo-fallback" id="logoFallback">TSY</div>
+    <div class="brand-copy">
+      <div class="brand-name"><span>TSY</span> SERVICES</div>
+      <div class="brand-tagline">YOUR NEARBY SERVICE PARTNER</div>
+    </div>
+    <button class="join-btn" id="joinBtn">🤝 <span class="jt">Join as Partner</span></button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div><span class="hero-label">One app • Every service</span><span class="hi" id="hiName" hidden></span></div>
+    <h1>Services made <em>simple.</em></h1>
+    <p>Trusted local experts for your home, vehicle and mobile — pick a service, see the details, and book in a few taps.</p>
+  </section>
+
+  <input class="search" id="serviceSearch" type="search" placeholder="🔍  Search electrician, plumber, vehicle..." aria-label="Search services" />
+
+  <div class="section-head">
+    <h2>All Services</h2>
+    <span class="count" id="serviceCount"></span>
+  </div>
+
+  <section class="services-grid" id="servicesGrid"></section>
+  <div class="empty" id="emptyState">No services found. Try another search.</div>
+  <footer>© <span id="year"></span> <b>TSY Services</b> · Your nearby service partner</footer>
+</main>
+
+<!-- Detail view -->
+<div class="overlay" id="overlay" aria-hidden="true">
+  <article class="detail" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <button class="close-btn" id="closeBtn" aria-label="Close">✕</button>
+    <div class="detail-media"><img id="dImg" alt="" /></div>
+    <div class="detail-body">
+      <div class="crumb">All Services › <b id="dCrumb"></b></div>
+      <h2 id="dTitle"></h2>
+      <p class="detail-tagline" id="dTagline"></p>
+      <div class="chips" id="dChips"></div>
+      <div class="block">
+        <h4>About this service</h4>
+        <ul class="points" id="dPoints"></ul>
+      </div>
+      <div class="block">
+        <h4>Why choose TSY</h4>
+        <ul class="points">
+          <li><b>Nearby experts</b> — a professional from your area reaches you quickly.</li>
+          <li><b>Clear pricing</b> — the cost is explained before any work begins.</li>
+          <li><b>Easy booking</b> — choose a service and a time that suits you.</li>
+        </ul>
+      </div>
+      <div class="block">
+        <h4>How it works</h4>
+        <div class="steps">
+          <div class="step"><span>1</span>Tap Book Now and share your need</div>
+          <div class="step"><span>2</span>We confirm and assign an expert</div>
+          <div class="step"><span>3</span>Service done — pay after work</div>
+        </div>
+      </div>
+      <div class="detail-actions">
+        <button class="ghost-btn" id="backBtn">← Back</button>
+        <button class="book-btn" id="dBook">Book Now →</button>
+      </div>
+    </div>
+  </article>
+</div>
+
+<!-- Booking / Join-team form -->
+<div class="form-overlay" id="formOverlay" aria-hidden="true">
+  <form class="form-card" id="theForm" novalidate role="dialog" aria-modal="true" aria-labelledby="formTitle">
+    <button type="button" class="close-btn" id="formClose" aria-label="Close">✕</button>
+    <!-- step 1: details -->
+    <div class="view" id="vForm">
+      <h3 id="formTitle"></h3>
+      <p class="form-sub" id="formSub"></p>
+      <div id="formFields"></div>
+      <div class="btn-row">
+        <button type="button" class="ghost-btn" id="formBack">← Back</button>
+        <button type="submit" class="wa-btn" id="nextBtn">Continue →</button>
+      </div>
+      <div class="form-note">You can check your details before confirming.</div>
+    </div>
+    <!-- step 2: confirm -->
+    <div class="view" id="vConfirm" hidden>
+      <h3 id="confirmTitle">Confirm <span>Booking</span></h3>
+      <p class="form-sub">Please check your details.</p>
+      <dl class="summary" id="summary"></dl>
+      <div class="btn-row">
+        <button type="button" class="ghost-btn" id="editBtn">← Back</button>
+        <button type="button" class="wa-btn green" id="confirmBtn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.2.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>
+          <span id="confirmText">Confirm Booking</span>
+        </button>
+      </div>
+      <div class="form-note">WhatsApp opens with your details — just tap <b>Send</b>.</div>
+    </div>
+    <!-- step 3: done -->
+    <div class="view success" id="vDone" hidden>
+      <div class="tick">✓</div>
+      <h3 id="doneTitle">Your booking is confirmed!</h3>
+      <p id="doneText">We have received your booking. Our team will contact you shortly.</p>
+      <div class="ref-box" id="refBox" title="Tap to copy"><span id="refNo"></span><small id="copyHint">copy</small></div>
+      <div class="contact-line">For more enquiries contact <a id="contactLink"></a><br>Please quote your reference number.</div>
+      <div class="btn-row">
+        <a class="ghost-btn" id="waAgain" target="_blank" rel="noopener" style="text-decoration:none;display:grid;place-items:center">Open WhatsApp</a>
+        <button type="button" class="wa-btn" id="homeBtn">Back to Home</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+  const U = id => `https://images.unsplash.com/photo-${id}?w=700&q=75&auto=format&fit=crop`;
+  const O = f => `https://thisaiatoz.vercel.app/${f}`;
+
+  // Photos: Unsplash (free to use). "fb" = original TSY image used if the photo fails to load.
+  const services = [
+    { name: "Electrician", img: U("1621905251189-08b45d6a269e"), fb: O("e.jpeg"), tags: "wiring repair installation fan light switch",
+      short: "Wiring, repairs and new fittings done safely.",
+      tagline: "Certified electricians for every home and shop electrical job — from a faulty switch to full rewiring.",
+      chips: ["⚡ Wiring", "🔌 Repair", "🧰 Installation"],
+      points: ["<b>Wiring & rewiring</b> — new points, concealed or open wiring, MCB and DB setup.",
+               "<b>Repairs</b> — short circuits, tripping, sparking switches and power failures.",
+               "<b>Installation</b> — fans, lights, inverters, geysers and switch boards.",
+               "<b>Safety check</b> — earthing and load check to prevent future faults."] },
+    { name: "Plumber", img: U("1585704032915-c3400ca199e7"), fb: O("p.jpeg"), tags: "pipe fix leakage bathroom tap tank",
+      short: "Leaks, pipes and bathroom fittings fixed fast.",
+      tagline: "Skilled plumbers to stop leaks, clear blockages and fit new bathroom and kitchen fixtures.",
+      chips: ["🚰 Pipe Fix", "🔧 Leakage", "🚿 Bathroom"],
+      points: ["<b>Pipe fixing</b> — repair or replace broken, rusted or low-pressure lines.",
+               "<b>Leakage repair</b> — taps, tanks, joints and hidden wall leaks.",
+               "<b>Bathroom fittings</b> — taps, showers, wash basins, western toilets.",
+               "<b>Blockage clearing</b> — drains, sinks and outlet pipes."] },
+    { name: "House Shifting", img: U("1600518464441-9154a4dea21b"), fb: O("hs.jpeg"), tags: "packing moving safe relocation packers movers",
+      short: "Packing, loading and moving with care.",
+      tagline: "Stress-free home and office shifting — we pack, load, transport and unload your belongings safely.",
+      chips: ["📦 Packing", "🚛 Moving", "🛡️ Safe"],
+      points: ["<b>Quality packing</b> — boxes, bubble wrap and covers for fragile items.",
+               "<b>Loading & unloading</b> — trained helpers handle heavy furniture.",
+               "<b>Right-size vehicle</b> — mini truck to large truck as per your load.",
+               "<b>Local & outstation</b> — within the city or to another town."] },
+    { name: "Acting Driver", img: U("1449965408869-eaa3f722e40d"), fb: O("ac.jpeg"), tags: "verified trips safe driver hire own car",
+      short: "Verified driver for your own car, any trip.",
+      tagline: "Hire an experienced, verified driver to drive your own car — for a few hours, a day or a long trip.",
+      chips: ["👨‍✈️ Verified", "🚗 Trips", "🛣️ Safe"],
+      points: ["<b>Verified drivers</b> — ID-checked, experienced and polite.",
+               "<b>Flexible hire</b> — hourly, full day or outstation trips.",
+               "<b>Any purpose</b> — office, functions, airport drops, night drives.",
+               "<b>Safe driving</b> — follows traffic rules and keeps your car safe."] },
+    { name: "Vehicle With Driver", img: U("1556122071-e404eaedb77f"), fb: O("cwd.jpeg"), tags: "car cab taxi travels trip airport outstation driver pickup drop",
+      short: "Car with driver — local, airport & outstation.",
+      tagline: "Book a clean car with a professional driver — from your pickup point to your drop point, any time.",
+      chips: ["🚖 Cab", "🛣️ Trips", "🕐 24/7"],
+      points: ["<b>Pickup to drop</b> — tell us where to pick you up and where to drop you.",
+               "<b>All trip types</b> — one way, round trip, airport, temple tours and outstation.",
+               "<b>Choose your car</b> — hatchback, sedan, SUV or tempo traveller.",
+               "<b>Experienced drivers</b> — know local and highway routes, available 24/7."] },
+    { name: "Two Wheeler Mechanic", img: U("1623221013483-1f3cbeffdcec"), fb: O("bwm.jpeg"), tags: "repair oil brake bike scooter service",
+      short: "Bike & scooter service, oil and brakes.",
+      tagline: "Expert bike and scooter mechanics for general service, repairs and breakdown help.",
+      chips: ["🏍️ Repair", "🛢️ Oil", "🛑 Brake"],
+      points: ["<b>General service</b> — full check-up, cleaning and tuning.",
+               "<b>Oil change</b> — engine oil and filter replacement.",
+               "<b>Brake work</b> — brake shoes, pads and cable adjustment.",
+               "<b>Breakdown help</b> — starting trouble, puncture and battery issues."] },
+    { name: "Four Wheeler Mechanic", img: U("1615906655593-ad0386982a0f"), fb: O("cwm.jpeg"), tags: "car battery engine repair service",
+      short: "Car repairs, battery and engine care.",
+      tagline: "Trusted car mechanics for servicing, engine work, battery replacement and on-road breakdowns.",
+      chips: ["🚗 Car", "🔋 Battery", "🔧 Engine"],
+      points: ["<b>Car servicing</b> — periodic service, oil and filter change.",
+               "<b>Engine repair</b> — noise, overheating and performance issues.",
+               "<b>Battery</b> — testing, jump start and new battery fitting.",
+               "<b>AC & electricals</b> — AC check, lights and wiring faults."] },
+    { name: "SIM Service", img: U("1753036051291-cfc20d052c24"), fb: O("s.png"), tags: "sim card airtel jio vi vodafone idea bsnl new connection port replace activation",
+      short: "New SIM cards — Airtel, Jio, Vi & BSNL.",
+      tagline: "Get a new SIM card for any network — Airtel, Jio, Vi (Vodafone Idea) and BSNL — all in one place.",
+      chips: ["Airtel", "Jio", "Vi", "BSNL"],
+      points: ["<b>All networks</b> — Airtel, Jio, Vi (Vodafone Idea) and BSNL SIM cards.",
+               "<b>New SIM card</b> — prepaid and postpaid connections.",
+               "<b>Port your number</b> — move to a new network and keep your number.",
+               "<b>Replacement SIM</b> — for lost, damaged or old SIM cards.",
+               "<b>Quick activation</b> — Aadhaar-based e-KYC for fast activation."] },
+    { name: "Car & Bike Wash", img: U("1607860108855-64acf2078ed9"), fb: O("cw.png"), tags: "wash shine doorstep cleaning polish",
+      short: "Doorstep wash and shine for your vehicle.",
+      tagline: "Professional car and bike cleaning at your doorstep — inside and out, sparkling clean.",
+      chips: ["🚿 Wash", "✨ Shine", "🏠 Doorstep"],
+      points: ["<b>Exterior wash</b> — foam wash, rinse and dry wipe.",
+               "<b>Interior cleaning</b> — vacuum, dashboard and mat cleaning.",
+               "<b>Shine & polish</b> — wax polish for a glossy finish.",
+               "<b>At your doorstep</b> — home or office, no waiting."] },
+    { name: "FASTag Service", img: "fastag.jpg", fb: O("f.png"), tags: "apply recharge toll highway",
+      short: "New FASTag, recharge and toll help.",
+      tagline: "Get a new FASTag, recharge it, or fix FASTag problems — for smooth, cash-free toll travel.",
+      chips: ["💳 Apply", "🔄 Recharge", "🛣️ Toll"],
+      points: ["<b>New FASTag</b> — apply for cars, vans and commercial vehicles.",
+               "<b>Recharge</b> — quick top-up so you never get stopped at tolls.",
+               "<b>Issue support</b> — blacklisted, KYC update and tag replacement.",
+               "<b>Doorstep help</b> — paperwork guidance and fitting."] },
+    { name: "Home Interior", img: U("1586023492125-27b2c045efd7"), fb: O("h.png"), tags: "design cupboard modern wardrobe kitchen",
+      short: "Modern interiors, cupboards and design.",
+      tagline: "Modern home interior design — modular kitchens, wardrobes and full room makeovers.",
+      chips: ["🏠 Design", "🪵 Cupboard", "🎨 Modern"],
+      points: ["<b>Interior design</b> — layout and style planning for every room.",
+               "<b>Cupboards & wardrobes</b> — custom sizes and finishes.",
+               "<b>Modular kitchen</b> — space-saving, easy-to-clean designs.",
+               "<b>False ceiling & lights</b> — a modern finishing touch."] },
+    { name: "Mobile Service", img: U("1639776739297-f7e1f21526f4"), fb: O("m.png"), tags: "repair accessories buy sell phone screen battery",
+      short: "Phone repair, accessories, buy & sell.",
+      tagline: "Mobile phone repairs, genuine accessories and help to buy or sell your phone.",
+      chips: ["📱 Repair", "🎧 Accessories", "💰 Buy / Sell"],
+      points: ["<b>Phone repair</b> — screen, battery, charging port and speaker.",
+               "<b>Software help</b> — updates, data backup and slow phone fixes.",
+               "<b>Accessories</b> — chargers, earphones, covers and screen guards.",
+               "<b>Buy / sell</b> — fair value for your old phone."] }
+  ];
+
+  const grid = document.getElementById('servicesGrid');
+  const count = document.getElementById('serviceCount');
+  const empty = document.getElementById('emptyState');
+  const overlay = document.getElementById('overlay');
+  const $ = id => document.getElementById(id);
+  const slug = s => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-');
+  const withFallback = (img, fb) => { img.onerror = () => { img.onerror = null; img.src = fb; }; };
+
+  services.forEach((s, i) => {
+    const card = document.createElement('article');
+    card.className = 'service-card';
+    card.tabIndex = 0;
+    card.dataset.search = `${s.name} ${s.tags} ${s.short}`.toLowerCase();
+    card.innerHTML = `
+      <div class="image-box">
+        <img alt="${s.name}" loading="lazy">
+        <span class="service-number">${String(i + 1).padStart(2, '0')}</span>
+        <span class="view-hint">View details</span>
+      </div>
+      <div class="card-content">
+        <h3>${s.name.replace('&', '&amp;')}</h3>
+        <p>${s.short}</p>
+        <button class="book-btn">Book Now →</button>
+      </div>`;
+    const img = card.querySelector('img');
+    withFallback(img, s.fb);
+    img.src = s.img;
+    card.addEventListener('click', e => {
+      if (e.target.closest('.book-btn')) { e.stopPropagation(); bookService(s.name); return; }
+      openDetail(s);
+    });
+    card.addEventListener('keydown', e => { if (e.key === 'Enter') openDetail(s); });
+    grid.appendChild(card);
+  });
+  const cards = [...grid.children];
+  const setCount = n => count.textContent = `${n} service${n === 1 ? '' : 's'}`;
+  setCount(cards.length);
+
+  $('serviceSearch').addEventListener('input', e => {
+    const q = e.target.value.trim().toLowerCase();
+    let visible = 0;
+    cards.forEach(c => { const m = c.dataset.search.includes(q); c.style.display = m ? '' : 'none'; if (m) visible++; });
+    setCount(visible);
+    empty.style.display = visible ? 'none' : 'block';
+  });
+
+  let current = null;
+  function openDetail(s, fromHash) {
+    current = s;
+    const img = $('dImg');
+    withFallback(img, s.fb);
+    img.src = s.img.replace('w=700', 'w=1000');
+    img.alt = s.name;
+    $('dCrumb').textContent = s.name;
+    $('dTitle').textContent = s.name;
+    $('dTagline').textContent = s.tagline;
+    $('dChips').innerHTML = s.chips.map(c => `<span class="chip">${c}</span>`).join('');
+    $('dPoints').innerHTML = s.points.map(p => `<li>${p}</li>`).join('');
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    overlay.querySelector('.detail').scrollTop = 0;
+    document.body.classList.add('locked');
+    if (!fromHash) history.pushState(null, '', '#' + slug(s.name));
+    $('closeBtn').focus();
+  }
+  function closeDetail(fromHash) {
+    if (!overlay.classList.contains('open')) return;
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('locked');
+    if (!fromHash && location.hash) history.back();
+  }
+  $('closeBtn').onclick = () => closeDetail();
+  $('backBtn').onclick = () => closeDetail();
+  $('dBook').onclick = () => current && bookService(current.name);
+  overlay.addEventListener('click', e => { if (e.target === overlay) closeDetail(); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    formOverlay.classList.contains('open') ? closeForm() : closeDetail();
+  });
+
+  // Phone back button closes the detail view; links like home.html#plumber open it directly.
+  function syncHash() {
+    const s = services.find(x => '#' + slug(x.name) === location.hash);
+    s ? openDetail(s, true) : closeDetail(true);
+  }
+  window.addEventListener('popstate', syncHash);
+  syncHash();
+
+  /* ================= Booking & Join-team forms → Firebase + WhatsApp ================= */
+  const WHATSAPP_NUMBER = '917639396869';   // bookings are sent to +91 76393 96869
+  const CONTACT_NUMBER  = '7639396839';     // shown on the "booking confirmed" screen for enquiries
+  // Firebase loads in the background; the site still works (WhatsApp only) if it can't load.
+  const fbReady = import('./firebase.js').catch(err => { console.error('Firebase failed to load', err); return null; });
+  const formOverlay = $('formOverlay');
+  const form = $('theForm');
+  const pad = n => String(n).padStart(2, '0');
+  const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+  const niceDate = iso => new Date(iso + 'T00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+
+  const checks = {
+    name:  v => /^[\p{L}\p{M}][\p{L}\p{M} .]{2,}$/u.test(v) ? '' : 'Enter full name (letters only)',
+    phone: v => /^[6-9]\d{9}$/.test(v) ? '' : 'Enter valid 10-digit number',
+    pin:   v => /^[1-9]\d{5}$/.test(v) ? '' : 'Enter valid 6-digit pincode',
+    text:  v => v.length >= 3 ? '' : 'Required',
+    addr:  v => v.length >= 10 ? '' : 'Enter door no, street, area',
+    pick:  v => v ? '' : 'Please select',
+    date:  v => v && v >= todayISO() ? '' : 'Today or a later date',
+    age:   v => (+v >= 18 && +v <= 60) ? '' : 'Age 18 – 60',
+    vehno: v => /^[A-Z]{2}\s?\d{1,2}\s?[A-Z]{0,3}\s?\d{1,4}$/i.test(v) || /^\d{2}\s?BH\s?\d{4}\s?[A-Z]{1,2}$/i.test(v) ? '' : 'e.g. TN 01 AB 1234',
+    none:  () => ''
+  };
+  const serviceNames = services.map(s => s.name);
+
+  /* ---------- Booking form: questions change with the chosen service ---------- */
+  const SLOTS = ['Morning (8 AM – 12 PM)', 'Afternoon (12 PM – 4 PM)', 'Evening (4 PM – 8 PM)'];
+  const TRIP_SLOTS = ['Early morning (5 – 8 AM)', ...SLOTS, 'Night (8 PM – 12 AM)'];
+  const sel = (id, label, opts) => ({ id: 'x_' + id, label, type: 'select', opts, check: 'pick' });
+  const txt = (id, label, ph, check = 'text') => ({ id: 'x_' + id, label, ph, check });
+  const PLACE = sel('place', 'Place', ['House', 'Apartment', 'Shop / office']);
+  // addr: label for the address box · drop: second location (pickup → drop) · notes: last optional box
+  const SERVICE_FORM = {
+    'Electrician': { extra: [sel('work', 'Work needed', ['Wiring / new points', 'Repair / fault', 'Fan / light fitting', 'Inverter / UPS', 'Other']), PLACE],
+      notes: ['Problem (optional)', 'e.g. switch board sparking'] },
+    'Plumber': { extra: [sel('work', 'Work needed', ['Pipe fix / replace', 'Leakage', 'Bathroom fitting', 'Blockage / drain', 'Tank / motor', 'Other']), PLACE],
+      notes: ['Problem (optional)', 'e.g. kitchen tap leaking'] },
+    'House Shifting': { extra: [sel('size', 'House size', ['1 BHK', '2 BHK', '3 BHK', '4 BHK+', 'Office / shop', 'Few items only']), sel('move', 'Moving', ['Within city', 'Outstation'])],
+      addr: ['Pickup address (from)', 'Door no, street, area'], drop: ['Drop address (to)', 'Door no, street, area', 'textarea'],
+      date: 'Shifting date', notes: ['Items (optional)', 'e.g. fridge, 2 cots, TV'], slots: TRIP_SLOTS },
+    'Acting Driver': { extra: [sel('trip', 'Trip type', ['One way', 'Round trip', 'Hourly / local', 'Outstation']), sel('car', 'Your car', ['Manual (gear)', 'Automatic'])],
+      addr: ['Pickup point', 'Pickup location / landmark', 'text'], drop: ['Drop point', 'Drop location / landmark', 'text'],
+      date: 'Trip date', time: 'Pickup time', notes: ['Duration / notes (optional)', 'e.g. 4 hours, wait & return'], slots: TRIP_SLOTS },
+    'Vehicle With Driver': { extra: [sel('vehicle', 'Vehicle type', ['Hatchback (4 seats)', 'Sedan (4 seats)', 'SUV (6–7 seats)', 'Tempo Traveller (12+)']), sel('trip', 'Trip type', ['One way', 'Round trip', 'Airport', 'Outstation', 'Hourly / local'])],
+      addr: ['Pickup point', 'Pickup location / landmark', 'text'], drop: ['Drop point', 'Drop location / landmark', 'text'],
+      date: 'Trip date', time: 'Pickup time', notes: ['Passengers / notes (optional)', 'e.g. 4 people, luggage'], slots: TRIP_SLOTS },
+    'Two Wheeler Mechanic': { extra: [txt('vehicle', 'Bike / scooter model', 'e.g. Honda Activa'), sel('work', 'Work needed', ['General service', 'Oil change', 'Brake work', 'Not starting', 'Puncture', 'Other'])],
+      notes: ['Problem (optional)', 'e.g. noise from engine'] },
+    'Four Wheeler Mechanic': { extra: [txt('vehicle', 'Car model', 'e.g. Maruti Swift'), sel('work', 'Work needed', ['General service', 'Engine problem', 'Battery', 'AC / electrical', 'Breakdown', 'Other'])],
+      notes: ['Problem (optional)', 'e.g. AC not cooling'] },
+    'SIM Service': { extra: [sel('network', 'Network', ['Airtel', 'Jio', 'Vi (Vodafone Idea)', 'BSNL']), sel('need', 'Need', ['New SIM – Prepaid', 'New SIM – Postpaid', 'Port my number', 'SIM replacement'])],
+      addr: ['Delivery address', 'Door no, street, landmark'], notes: ['Notes (optional)', 'e.g. need fancy number'] },
+    'Car & Bike Wash': { extra: [sel('vehicle', 'Vehicle', ['Bike / scooter', 'Hatchback', 'Sedan', 'SUV / MUV']), sel('wash', 'Wash type', ['Exterior wash', 'Interior + exterior', 'Full wash + polish'])],
+      notes: ['Notes (optional)', 'e.g. parked in basement'] },
+    'FASTag Service': { extra: [txt('vehno', 'Vehicle number', 'TN 01 AB 1234', 'vehno'), sel('need', 'Need', ['New FASTag', 'Recharge', 'KYC / blacklist issue', 'Tag replacement'])],
+      notes: ['Notes (optional)', 'e.g. car / lorry / van'] },
+    'Home Interior': { extra: [sel('work', 'Work needed', ['Full home interior', 'Modular kitchen', 'Wardrobe / cupboard', 'False ceiling', 'TV unit / other']), sel('size', 'Home size', ['1 BHK', '2 BHK', '3 BHK', '4 BHK+', 'Independent house'])],
+      date: 'Site visit date', notes: ['Requirement (optional)', 'e.g. budget, style'] },
+    'Mobile Service': { extra: [txt('model', 'Phone model', 'e.g. Redmi Note 12'), sel('need', 'Need', ['Screen replacement', 'Battery', 'Charging port', 'Software / slow', 'Accessories', 'Buy / sell phone', 'Other'])],
+      notes: ['Problem (optional)', 'e.g. screen cracked'] }
+  };
+  function bookingFields(service) {
+    const S = SERVICE_FORM[service] || { extra: [], notes: ['Notes (optional)', ''] };
+    const [aLabel, aPh, aType] = S.addr || ['Full address', 'Door no, street, landmark', 'textarea'];
+    const address = { id: 'address', label: aLabel, ph: aPh, type: aType || 'textarea', check: aType === 'text' ? 'text' : 'addr' };
+    const loc = S.drop
+      ? [{ row: [address, { id: 'x_drop', label: S.drop[0], ph: S.drop[1], type: S.drop[2], check: S.drop[2] === 'text' ? 'text' : 'addr' }] }]
+      : [address];
+    return [
+      { row: [
+        { id: 'service', label: 'Service', type: 'select', opts: serviceNames, check: 'pick' },
+        { id: 'time', label: S.time || 'Preferred time', type: 'select', opts: S.slots || SLOTS, check: 'pick' } ] },
+      { row: [
+        { id: 'name', label: 'Full name', ph: 'Your name', check: 'name', auto: 'name' },
+        { id: 'phone', label: 'Mobile number', type: 'tel', check: 'phone' } ] },
+      ...(S.extra.length ? [{ row: S.extra }] : []),
+      ...loc,
+      { row: [
+        { id: 'area', label: 'Area / City', ph: 'e.g. Tambaram', check: 'text' },
+        { id: 'pincode', label: 'Pincode', type: 'pin', ph: '600045', check: 'pin' } ] },
+      { row: [
+        { id: 'date', label: S.date || 'Preferred date', type: 'date', check: 'date' },
+        { id: 'notes', label: S.notes[0], ph: S.notes[1], check: 'none', optional: true } ] }
+    ];
+  }
+
+  // Compact two-column layout so the form fits on one screen.
+  const FORMS = {
+    booking: {
+      kind: 'booking', prefix: 'TSY',
+      title: 'Book <span>Service</span>',
+      sub: 'Fill in your details — takes less than a minute.',
+      heading: '🛠️ *New Service Booking – TSY Services*',
+      confirmTitle: 'Confirm <span>Booking</span>', confirmText: 'Confirm Booking',
+      doneTitle: 'Your booking is confirmed!',
+      doneText: 'Thank you! WhatsApp has opened with your booking — tap <b>Send</b>. Our expert will contact you shortly.',
+      fields: []   // built by bookingFields(service)
+    },
+    join: {
+      kind: 'join', prefix: 'JT',
+      title: 'Join as <span>Partner</span>',
+      sub: 'Skilled professional? Register as a TSY partner — our team will contact you.',
+      heading: '*New Partner Application – TSY Services*',
+      confirmTitle: 'Confirm <span>Application</span>', confirmText: 'Submit Application',
+      doneTitle: 'Application submitted!',
+      doneText: 'Thank you! WhatsApp has opened with your details — tap <b>Send</b>. Our team will contact you soon.',
+      fields: [
+        { row: [
+          { id: 'name', label: 'Full name', ph: 'Your name', check: 'name', auto: 'name' },
+          { id: 'phone', label: 'Mobile number', type: 'tel', check: 'phone' } ] },
+        { row: [
+          { id: 'age', label: 'Age', type: 'number', ph: '18 – 60', check: 'age' },
+          { id: 'experience', label: 'Experience', type: 'select', opts: ['Fresher', '1 – 2 years', '3 – 5 years', '5 – 10 years', '10+ years'], check: 'pick' } ] },
+        { row: [
+          { id: 'skill', label: 'Your skill / work', type: 'select', opts: [...serviceNames, 'Other'], check: 'pick' },
+          { id: 'vehicle', label: 'Own vehicle', type: 'select', opts: ['Two-wheeler', 'Four-wheeler', 'Both', 'No vehicle'], check: 'pick' } ] },
+        { row: [
+          { id: 'area', label: 'Area / City', ph: 'e.g. Chennai', check: 'text' },
+          { id: 'pincode', label: 'Pincode', type: 'pin', ph: '600001', check: 'pin' } ] },
+        { row: [
+          { id: 'idproof', label: 'ID proof', type: 'select', opts: ['Aadhaar card', 'Driving licence', 'Voter ID', 'PAN card'], check: 'pick' },
+          { id: 'about', label: 'About you (optional)', ph: 'Tools, languages…', check: 'none', optional: true } ] }
+      ]
+    }
+  };
+
+  // Reference number, e.g. TSY-261226-7K3Q (no 0/O/1/I to avoid confusion)
+  function makeRef(prefix) {
+    const d = new Date(), abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const rnd = Array.from(crypto.getRandomValues(new Uint8Array(4)), b => abc[b % abc.length]).join('');
+    return `${prefix}-${String(d.getFullYear()).slice(2)}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${rnd}`;
+  }
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+
+  const flat = list => list.flatMap(f => f.row ? f.row : [f]);
+
+  function fieldHTML(f) {
+    const req = f.optional ? '' : ' <i>*</i>';
+    let input;
+    if (f.type === 'select') {
+      input = `<select id="f_${f.id}"><option value="">Select…</option>${f.opts.map(o => `<option>${o.replace('&', '&amp;')}</option>`).join('')}</select>`;
+    } else if (f.type === 'textarea') {
+      input = `<textarea id="f_${f.id}" placeholder="${f.ph || ''}"></textarea>`;
+    } else if (f.type === 'tel') {
+      input = `<div class="phone-wrap"><b>+91</b><input id="f_${f.id}" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit number" autocomplete="tel-national"></div>`;
+    } else if (f.type === 'pin') {
+      input = `<input id="f_${f.id}" type="text" inputmode="numeric" maxlength="6" placeholder="${f.ph || ''}" autocomplete="postal-code">`;
+    } else if (f.type === 'date') {
+      input = `<input id="f_${f.id}" type="date" min="${todayISO()}">`;
+    } else {
+      input = `<input id="f_${f.id}" type="${f.type || 'text'}" placeholder="${f.ph || ''}" ${f.auto ? `autocomplete="${f.auto}"` : ''}>`;
+    }
+    return `<div class="field" data-id="${f.id}"><label for="f_${f.id}">${f.label}${req}</label>${input}<div class="err"></div></div>`;
+  }
+
+  let activeForm = null, activeKey = null, pending = null;
+  function showView(id) {
+    ['vForm', 'vConfirm', 'vDone'].forEach(v => $(v).hidden = v !== id);
+    form.scrollTop = 0;
+  }
+  function renderFields(values = {}) {
+    $('formFields').innerHTML = activeForm.fields.map(f =>
+      f.row ? `<div class="row2">${f.row.map(fieldHTML).join('')}</div>` : fieldHTML(f)).join('');
+    Object.entries(values).forEach(([k, v]) => { const el = $('f_' + k); if (el && v) el.value = v; });
+    // digits only for phone / pincode, clear error while typing
+    form.querySelectorAll('input[inputmode="numeric"]').forEach(el =>
+      el.addEventListener('input', () => { el.value = el.value.replace(/\D/g, ''); }));
+    form.querySelectorAll('input, select, textarea').forEach(el =>
+      el.addEventListener('input', () => el.closest('.field').classList.remove('bad')));
+    // booking: changing the service swaps in that service's questions, keeping what was typed
+    if (activeKey === 'booking') $('f_service').addEventListener('change', e => {
+      const keep = readValues();
+      activeForm.fields = bookingFields(e.target.value);
+      renderFields(keep);
+    });
+  }
+  function openForm(key, preset = {}) {
+    activeKey = key; activeForm = { ...FORMS[key] }; pending = null;
+    if (key === 'booking') activeForm.fields = bookingFields(preset.service || '');
+    showView('vForm');
+    $('nextBtn').disabled = false; $('nextBtn').textContent = 'Continue →';
+    $('formTitle').innerHTML = activeForm.title;
+    $('formSub').textContent = activeForm.sub;
+    renderFields(preset);
+    formOverlay.classList.add('open');
+    formOverlay.setAttribute('aria-hidden', 'false');
+    form.scrollTop = 0;
+    document.body.classList.add('locked');
+    const first = flat(activeForm.fields).find(f => !preset[f.id]);
+    setTimeout(() => first && $('f_' + first.id).focus(), 50);
+  }
+  function closeForm() {
+    formOverlay.classList.remove('open');
+    formOverlay.setAttribute('aria-hidden', 'true');
+    if (!overlay.classList.contains('open')) document.body.classList.remove('locked');
+  }
+
+  const readValues = () => Object.fromEntries(flat(activeForm.fields).map(f =>
+    [f.id, ($('f_' + f.id)?.value || '').trim().replace(/\s+/g, ' ')]));
+  const display = (f, v) => f.type === 'tel' ? '+91 ' + v : f.type === 'date' ? niceDate(v) : v;
+  const labelOf = f => f.label.replace(' (optional)', '');
+
+  // Step 1 → validate → Step 2 (confirm)
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if ($('vForm').hidden) return;
+    const values = readValues();
+
+    // Admin shortcut: Join as Partner with the admin's name + mobile → admin panel.
+    if (activeKey === 'join' && values.name && /^\d{10}$/.test(values.phone)) {
+      const fb = await fbReady;
+      if (fb && await fb.adminLogin(values.name, values.phone)) { location.href = 'admin.html'; return; }
+      // not the admin → continue as a normal application
+    }
+
+    let firstBad = null;
+    flat(activeForm.fields).forEach(f => {
+      const el = $('f_' + f.id), msg = checks[f.check](values[f.id]);
+      const box = el.closest('.field');
+      box.querySelector('.err').textContent = msg;
+      box.classList.toggle('bad', !!msg);
+      if (msg && !firstBad) firstBad = el;
+    });
+    if (firstBad) { firstBad.focus(); return; }
+
+    pending = values;
+    $('confirmTitle').innerHTML = activeForm.confirmTitle;
+    $('confirmText').textContent = activeForm.confirmText;
+    $('confirmBtn').disabled = false;
+    $('summary').innerHTML = flat(activeForm.fields).filter(f => values[f.id]).map(f =>
+      `<div><dt>${labelOf(f)}</dt><dd>${esc(display(f, values[f.id]))}</dd></div>`).join('');
+    showView('vConfirm');
+  });
+
+  $('editBtn').onclick = () => showView('vForm');
+
+  // Step 2 → save to Firebase → open WhatsApp → Step 3 (confirmed + reference number)
+  $('confirmBtn').onclick = async () => {
+    if (!pending) return;
+    const btn = $('confirmBtn');
+    btn.disabled = true; $('confirmText').textContent = 'Confirming…';
+    const ref = makeRef(activeForm.prefix);
+
+    const lines = [activeForm.heading, `*Ref No:* ${ref}`, ''];
+    flat(activeForm.fields).forEach(f => { if (pending[f.id]) lines.push(`*${labelOf(f)}:* ${display(f, pending[f.id])}`); });
+    lines.push('', '_Confirmed via TSY Services website_');
+    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+
+    // Open the tab now (while we still have the click) so the browser doesn't block it.
+    const waWin = window.open('', '_blank');
+
+    // Common fields stay as they are; the service's own questions go into "details" (label + answer).
+    const data = { source: 'website' };
+    const details = [];
+    flat(activeForm.fields).forEach(f => {
+      const v = pending[f.id];
+      if (f.id.startsWith('x_')) { if (v) details.push({ label: labelOf(f), value: v }); }
+      else data[f.id] = v;
+    });
+    if (activeKey === 'booking') {
+      data.details = details;
+      data.addressLabel = labelOf(flat(activeForm.fields).find(f => f.id === 'address'));
+    }
+    if (data.date) data.dateLabel = niceDate(data.date);
+    // Remember the customer's details on this device so the next booking is pre-filled.
+    let customer = null;
+    if (activeKey === 'booking') {
+      const homeAddr = ['Full address', 'Delivery address'].includes(data.addressLabel);
+      customer = { name: data.name, phone: data.phone,
+        ...(homeAddr ? { address: data.address, area: data.area, pincode: data.pincode } : {}) };
+      const prev = getProfile() || {};
+      setProfile({ ...(prev.phone === data.phone ? prev : {}), ...customer });
+      showHi();
+    }
+    try {
+      const fb = await fbReady;
+      if (!fb) throw new Error('firebase unavailable');
+      await withTimeout(fb.saveRecord(activeForm.kind, ref, data), 12000);
+      if (customer) await withTimeout(fb.saveCustomer(customer, true), 8000).catch(e => console.error('customer save', e));
+    } catch (err) {
+      console.error('Could not save to Firebase — the WhatsApp message still carries the details.', err);
+    }
+
+    if (waWin) waWin.location.href = url; else location.href = url;
+    $('doneTitle').textContent = activeForm.doneTitle;
+    $('doneText').innerHTML = activeForm.doneText;
+    $('refNo').textContent = ref;
+    $('copyHint').textContent = 'copy';
+    $('waAgain').href = url;
+    $('contactLink').href = 'tel:+91' + CONTACT_NUMBER;
+    $('contactLink').textContent = '+91 ' + CONTACT_NUMBER.replace(/(\d{5})(\d{5})/, '$1 $2');
+    pending = null;
+    showView('vDone');
+  };
+
+  $('refBox').onclick = () => {
+    navigator.clipboard?.writeText($('refNo').textContent).then(() => $('copyHint').textContent = 'copied ✓');
+  };
+  $('homeBtn').onclick = () => { closeForm(); closeDetail(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+
+  $('formClose').onclick = closeForm;
+  $('formBack').onclick = closeForm;
+  formOverlay.addEventListener('click', e => { if (e.target === formOverlay) closeForm(); });
+  const saved = () => { const p = getProfile() || {}; return Object.fromEntries(['name', 'phone', 'address', 'area', 'pincode'].filter(k => p[k]).map(k => [k, p[k]])); };
+  $('joinBtn').onclick = () => { const p = saved(); openForm('join', { name: p.name, phone: p.phone }); };
+  function bookService(serviceName) { openForm('booking', { ...saved(), service: serviceName }); }
+
+  /* ================= Customer profile (asked once, on the first visit) ================= */
+  const PROFILE_KEY = 'tsyCustomer';
+  function getProfile() { try { return JSON.parse(localStorage.getItem(PROFILE_KEY)) || null; } catch { return null; } }
+  function setProfile(p) { localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); }
+  function showHi() {
+    const p = getProfile(), el = $('hiName');
+    if (!p) { el.hidden = true; return; }
+    el.hidden = false;
+    el.innerHTML = `Hi ${esc(p.name.split(' ')[0])} 👋<a id="notYou">Not you?</a>`;
+    $('notYou').onclick = () => { localStorage.removeItem(PROFILE_KEY); showHi(); showGate(); };
+  }
+  function showGate() {
+    $('gate').hidden = false;
+    document.body.classList.add('locked');
+    setTimeout(() => $('gName').focus(), 60);
+  }
+  $('gPhone').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); });
+  ['gName', 'gPhone'].forEach(id => $(id).addEventListener('input', () => $(id).closest('.field').classList.remove('bad')));
+  $('gateForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const name = $('gName').value.trim().replace(/\s+/g, ' '), phone = $('gPhone').value.trim();
+    // Admin's name + number here also opens the admin panel
+    if (name && /^\d{10}$/.test(phone)) {
+      const fb = await fbReady;
+      if (fb && await fb.adminLogin(name, phone)) { location.href = 'admin.html'; return; }
+    }
+    let bad = false;
+    [['gName', checks.name(name)], ['gPhone', checks.phone(phone)]].forEach(([id, msg]) => {
+      const box = $(id).closest('.field');
+      box.querySelector('.err').textContent = msg; box.classList.toggle('bad', !!msg);
+      if (msg && !bad) { bad = true; $(id).focus(); }
+    });
+    if (bad) return;
+    setProfile({ name, phone });
+    $('gate').hidden = true;
+    if (!overlay.classList.contains('open') && !formOverlay.classList.contains('open')) document.body.classList.remove('locked');
+    showHi();
+    fbReady.then(fb => fb && fb.saveCustomer({ name, phone }).catch(err => console.error('customer save', err)));
+  });
+  showHi();
+
+  /* ================= Splash: show for 3 seconds, then ask new visitors for name + mobile ================= */
+  setTimeout(() => {
+    $('splash').classList.add('hide');
+    if (!getProfile()) { showGate(); return; }
+    if (!overlay.classList.contains('open') && !formOverlay.classList.contains('open')) document.body.classList.remove('locked');
+  }, 3000);
+
+  $('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>

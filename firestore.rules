@@ -1,0 +1,64 @@
+rules_version = '2';
+
+// TSY Services — Firestore rules (no Firebase Authentication; admin login is name + number on the website)
+// • The website can CREATE bookings / join requests, with basic checks.
+// • The admin panel can READ them and change only the status.
+// • Nobody can DELETE or edit the customer's details.
+// Publish: Firebase Console → Firestore Database → Rules → paste → Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function validNew(ref, required) {
+      let d = request.resource.data;
+      return d.keys().hasAll(required)
+        && d.keys().size() <= 20
+        && d.ref == ref
+        && d.status == 'New'
+        && d.createdAt == request.time
+        && d.name is string && d.name.size() >= 3 && d.name.size() <= 80
+        && d.phone is string && d.phone.matches('^[6-9][0-9]{9}$')
+        && d.pincode is string && d.pincode.matches('^[1-9][0-9]{5}$');
+    }
+
+    function statusOnly(allowed) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data.status in allowed;
+    }
+
+    match /bookings/{ref} {
+      allow create: if validNew(ref, ['ref', 'status', 'createdAt', 'service', 'name', 'phone',
+                                      'address', 'area', 'pincode', 'date', 'time'])
+                    && request.resource.data.address.size() <= 300;
+      allow read: if true;
+      allow update: if statusOnly(['New', 'Confirmed', 'Completed', 'Cancelled']);
+      allow delete: if false;
+    }
+
+    // Customers: id = mobile number. Saved on first visit, updated when they book.
+    match /customers/{phone} {
+      allow read: if true;
+      allow create: if phone.matches('^[6-9][0-9]{9}$')
+        && request.resource.data.phone == phone
+        && request.resource.data.keys().hasOnly(['name', 'phone', 'source', 'bookings', 'createdAt', 'lastSeen',
+                                                 'lastBookingAt', 'address', 'area', 'pincode'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 3 && request.resource.data.name.size() <= 80
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.bookings in [0, 1];
+      allow update: if request.resource.data.diff(resource.data).affectedKeys()
+                         .hasOnly(['name', 'address', 'area', 'pincode', 'lastSeen', 'bookings', 'lastBookingAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 3 && request.resource.data.name.size() <= 80
+        && request.resource.data.bookings in [resource.data.bookings, resource.data.bookings + 1];
+      allow delete: if false;
+    }
+
+    match /joinRequests/{ref} {
+      allow create: if validNew(ref, ['ref', 'status', 'createdAt', 'skill', 'name', 'phone',
+                                      'age', 'area', 'pincode']);
+      allow read: if true;
+      allow update: if statusOnly(['New', 'Contacted', 'Selected', 'Rejected']);
+      allow delete: if false;
+    }
+  }
+}

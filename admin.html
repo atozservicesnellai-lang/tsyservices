@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#151515" />
+<meta name="robots" content="noindex, nofollow" />
+<title>TSY Admin Panel</title>
+<link rel="icon" href="logo-512.jpg" />
+<style>
+  :root {
+    --gold: #c9a800; --gold-hover: #e0bc00; --gold-soft: #c9a8001c;
+    --black: #1e1e1e; --deep: #151515; --surface: #262626; --surface-2: #2f2f2f;
+    --ink: #f5f5f0; --muted: #a8a8a0; --line: #383838;
+    --blue: #4ea1ff; --green: #3ccf7a; --red: #ff6b6b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif; background: var(--black); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  button, input, select { font-family: inherit; }
+  [hidden] { display: none !important; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+
+  /* ---------- Loading ---------- */
+  .boot { position: fixed; inset: 0; display: grid; place-items: center; background: #000; z-index: 50; }
+  .boot img { width: 92px; border-radius: 50%; animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform: scale(.92); opacity: .7; } }
+
+  /* ---------- Login ---------- */
+  .login { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: radial-gradient(circle at 50% 0%, #3d340055, transparent 60%), #000; }
+  .login-card { width: 100%; max-width: 360px; background: var(--deep); border: 1px solid var(--line); border-top: 3px solid var(--gold); border-radius: 16px; padding: 26px 22px 20px; text-align: center; }
+  .login-card img { width: 84px; border-radius: 50%; margin-bottom: 10px; }
+  .login-card h1 { margin: 0 0 4px; font-size: 20px; }
+  .login-card h1 span { color: var(--gold); }
+  .login-card p { margin: 0 0 18px; color: var(--muted); font-size: 12.5px; }
+  .lf { text-align: left; margin-bottom: 12px; }
+  .lf label { display: block; font-size: 11.5px; font-weight: 700; margin-bottom: 5px; color: #deded6; }
+  .lf input { width: 100%; height: 42px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); border-radius: 10px; padding: 0 12px; font-size: 15px; outline: none; }
+  .lf input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px #c9a80026; }
+  .ph { display: flex; } .ph b { display: grid; place-items: center; padding: 0 10px; background: var(--surface-2); border: 1px solid var(--line); border-right: 0; border-radius: 10px 0 0 10px; color: var(--muted); font-size: 14px; } .ph input { border-radius: 0 10px 10px 0; }
+  .btn { height: 42px; border: 0; border-radius: 10px; background: var(--gold); color: var(--black); font-weight: 800; font-size: 14px; cursor: pointer; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; text-decoration: none; transition: background .15s, transform .1s; }
+  .btn:hover { background: var(--gold-hover); } .btn:active { transform: scale(.98); }
+  .btn[disabled] { opacity: .6; cursor: wait; }
+  .btn.full { width: 100%; }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .btn.ghost:hover { border-color: var(--gold); color: var(--gold); }
+  .login-err { color: var(--red); font-size: 12px; min-height: 16px; margin: 8px 0 0; }
+  .back-link { display: inline-block; margin-top: 14px; color: var(--muted); font-size: 12px; text-decoration: none; }
+  .back-link:hover { color: var(--gold); }
+
+  /* ---------- Header ---------- */
+  .top { background: var(--deep); border-bottom: 2px solid var(--gold); position: sticky; top: 0; z-index: 20; }
+  .top-in { display: flex; align-items: center; gap: 10px; height: 58px; }
+  .top img { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--gold); }
+  .top-title { font-weight: 850; font-size: 16px; line-height: 1.1; }
+  .top-title span { color: var(--gold); }
+  .top-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+  .top-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .live { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); }
+  .live i { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 0 #3ccf7a88; animation: ping 1.8s infinite; }
+  .live.off i { background: var(--red); animation: none; }
+  @keyframes ping { 70% { box-shadow: 0 0 0 7px #3ccf7a00; } 100% { box-shadow: 0 0 0 0 #3ccf7a00; } }
+  .top .btn { height: 34px; font-size: 12.5px; padding: 0 12px; }
+
+  main.wrap { padding-top: 22px; padding-bottom: 40px; }
+  .hello { display: flex; align-items: end; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .hello h2 { margin: 0; font-size: 21px; }
+  .hello h2 span { color: var(--gold); }
+  .hello p { margin: 3px 0 0; color: var(--muted); font-size: 12.5px; }
+
+  /* ---------- Stats ---------- */
+  .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
+  @media (max-width: 860px) { .stats .stat:last-child { grid-column: span 2; } }
+  .cust-count { display: inline-flex; align-items: center; gap: 5px; background: var(--gold-soft); color: var(--gold); border: 1px solid #c9a80055; border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 800; }
+  .avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--gold); color: var(--black); display: grid; place-items: center; font-weight: 900; font-size: 15px; flex-shrink: 0; }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; position: relative; overflow: hidden; }
+  .stat:before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--gold); }
+  .stat .k { font-size: 11.5px; color: var(--muted); font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .stat .v { font-size: 26px; font-weight: 850; margin-top: 6px; }
+  .stat .s { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .stat.hl .v { color: var(--gold); }
+
+  /* ---------- Tabs & toolbar ---------- */
+  .tabs { display: flex; gap: 6px; background: var(--deep); border: 1px solid var(--line); border-radius: 12px; padding: 4px; margin-bottom: 12px; width: max-content; max-width: 100%; }
+  .tab { border: 0; background: transparent; color: var(--muted); padding: 9px 16px; border-radius: 9px; font-weight: 700; font-size: 13.5px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
+  .tab b { background: var(--surface-2); color: var(--ink); font-size: 11px; padding: 2px 7px; border-radius: 999px; }
+  .tab.on { background: var(--gold); color: var(--black); }
+  .tab.on b { background: #00000030; color: var(--black); }
+  .toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+  .search { flex: 1 1 280px; position: relative; }
+  .search input { width: 100%; height: 40px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); border-radius: 10px; padding: 0 36px 0 36px; font-size: 14px; outline: none; }
+  .search input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px #c9a80026; }
+  .search svg { position: absolute; left: 11px; top: 11px; color: var(--muted); }
+  .search .clear { position: absolute; right: 6px; top: 6px; width: 28px; height: 28px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); cursor: pointer; font-size: 15px; }
+  .chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex-shrink: 0; border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 999px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .chip.on { border-color: var(--gold); color: var(--gold); background: var(--gold-soft); }
+  .toolbar .btn { height: 40px; font-size: 12.5px; }
+
+  /* ---------- Records ---------- */
+  .result-info { color: var(--muted); font-size: 12px; margin: 0 2px 10px; }
+  .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
+  .rec { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; transition: border-color .15s, transform .15s; }
+  .rec:hover { border-color: #c9a80088; }
+  .rec.fresh { animation: glow 2.4s ease; }
+  @keyframes glow { 0%, 40% { border-color: var(--gold); box-shadow: 0 0 0 3px #c9a80033; } }
+  .rec-top { display: flex; align-items: center; gap: 8px; }
+  .ref { font: 800 13px ui-monospace, Consolas, monospace; color: var(--gold); letter-spacing: .5px; background: var(--gold-soft); border: 1px dashed #c9a80077; border-radius: 7px; padding: 4px 8px; cursor: pointer; }
+  .ago { margin-left: auto; color: var(--muted); font-size: 11px; white-space: nowrap; }
+  .badge { font-size: 10.5px; font-weight: 800; padding: 4px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: .4px; }
+  .st-New { background: #c9a80026; color: var(--gold); }
+  .st-Confirmed, .st-Contacted { background: #4ea1ff22; color: var(--blue); }
+  .st-Completed, .st-Selected { background: #3ccf7a22; color: var(--green); }
+  .st-Cancelled, .st-Rejected { background: #ff6b6b22; color: var(--red); }
+  .rec h3 { margin: 0; font-size: 16px; }
+  .rec h3 small { display: block; color: var(--muted); font-size: 12px; font-weight: 600; margin-top: 3px; }
+  .info { display: grid; gap: 6px; font-size: 13px; }
+  .info div { display: flex; gap: 8px; align-items: flex-start; color: #deded6; line-height: 1.4; }
+  .info i { font-style: normal; width: 18px; text-align: center; flex-shrink: 0; }
+  .info a { color: var(--ink); text-decoration: none; font-weight: 700; }
+  .note { background: var(--deep); border-left: 3px solid var(--gold); border-radius: 6px; padding: 7px 10px; font-size: 12.5px; color: #deded6; }
+  .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); }
+  .act { height: 34px; border-radius: 9px; border: 1px solid var(--line); background: var(--deep); color: var(--ink); font-size: 12px; font-weight: 700; padding: 0 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; text-decoration: none; }
+  .act:hover { border-color: var(--gold); color: var(--gold); }
+  .act.wa { background: #25d366; border-color: #25d366; color: #06240f; }
+  .act.wa:hover { background: #2ee673; color: #06240f; }
+  .act.del { margin-left: auto; color: var(--red); }
+  .act.del:hover { border-color: var(--red); color: var(--red); }
+  .act select { all: unset; }
+  .status-sel { height: 34px; border-radius: 9px; border: 1px solid var(--line); background: var(--deep); color: var(--ink); font-size: 12px; font-weight: 700; padding: 0 8px; cursor: pointer; outline: none; }
+  .status-sel:focus { border-color: var(--gold); }
+
+  .empty { text-align: center; padding: 50px 20px; color: var(--muted); background: var(--surface); border: 1px dashed var(--line); border-radius: 14px; }
+  .empty b { display: block; font-size: 34px; margin-bottom: 8px; }
+  .alert { background: #ff6b6b1a; border: 1px solid #ff6b6b66; color: #ffb3b3; padding: 12px 14px; border-radius: 12px; font-size: 13px; margin-bottom: 14px; line-height: 1.5; }
+  .skel { height: 210px; border-radius: 14px; background: linear-gradient(90deg, var(--surface) 0%, var(--surface-2) 50%, var(--surface) 100%); background-size: 200% 100%; animation: sh 1.2s linear infinite; }
+  @keyframes sh { to { background-position: -200% 0; } }
+
+  .toast:empty { display: none; }
+  .toast { position: fixed; left: 50%; bottom: 20px; transform: translate(-50%, 250%); background: var(--deep); border: 1px solid var(--gold); color: var(--ink); padding: 11px 16px; border-radius: 12px; font-size: 13px; z-index: 60; transition: transform .25s ease; box-shadow: 0 10px 30px #000a; max-width: calc(100% - 30px); }
+  .toast.show { transform: translate(-50%, 0); }
+  .toast b { color: var(--gold); }
+
+  @media (max-width: 860px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) {
+    .wrap { padding: 0 12px; }
+    .top-in { height: 54px; }
+    .top .live span { display: none; }
+    .hello h2 { font-size: 18px; }
+    .stat { padding: 11px 12px; } .stat .v { font-size: 22px; }
+    .tabs { width: 100%; } .tab { flex: 1; justify-content: center; padding: 9px 4px; font-size: 12px; gap: 5px; }
+    .toolbar { gap: 8px; } .search { flex-basis: 100%; }
+    .toolbar .btn { flex: 0 0 auto; }
+    .chips { flex: 1; }
+    .list { grid-template-columns: 1fr; }
+    .search input, .status-sel { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="boot" id="boot"><img src="logo-512.jpg" alt="TSY" /></div>
+
+<!-- ============ Login ============ -->
+<section class="login" id="loginView" hidden>
+  <form class="login-card" id="loginForm" novalidate>
+    <img src="logo-512.jpg" alt="TSY Services" />
+    <h1>Admin <span>Login</span></h1>
+    <p>Sign in to manage bookings and team requests.</p>
+    <div class="lf"><label for="lName">Name</label><input id="lName" autocomplete="username" placeholder="Admin name" /></div>
+    <div class="lf"><label for="lPhone">Mobile number</label>
+      <div class="ph"><b>+91</b><input id="lPhone" type="password" inputmode="numeric" maxlength="10" autocomplete="current-password" placeholder="10-digit number" /></div>
+    </div>
+    <button class="btn full" id="loginBtn">Login</button>
+    <div class="login-err" id="loginErr"></div>
+    <a class="back-link" href="home.html">← Back to website</a>
+  </form>
+</section>
+
+<!-- ============ Admin app ============ -->
+<div id="appView" hidden>
+  <header class="top">
+    <div class="wrap top-in">
+      <img src="logo-512.jpg" alt="TSY" />
+      <div>
+        <div class="top-title"><span>TSY</span> Admin</div>
+        <div class="top-sub">Bookings &amp; team requests</div>
+      </div>
+      <div class="top-right">
+        <span class="live" id="live"><i></i><span>Live</span></span>
+        <a class="btn ghost" href="home.html" title="Open website">🌐</a>
+        <button class="btn" id="logoutBtn">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hello">
+      <div>
+        <h2>Welcome, <span>Muthu</span> 👋</h2>
+        <p id="today"></p>
+      </div>
+    </div>
+
+    <div class="alert" id="alert" hidden></div>
+
+    <section class="stats">
+      <div class="stat"><div class="k">📋 Total bookings</div><div class="v" id="sTotal">0</div><div class="s">All time</div></div>
+      <div class="stat hl"><div class="k">🔔 New bookings</div><div class="v" id="sNew">0</div><div class="s">Waiting for confirmation</div></div>
+      <div class="stat"><div class="k">📅 Today</div><div class="v" id="sToday">0</div><div class="s">Bookings received today</div></div>
+      <div class="stat"><div class="k">👥 Customers</div><div class="v" id="sCust">0</div><div class="s" id="sCustNew">0 joined today</div></div>
+      <div class="stat"><div class="k">🤝 Partner requests</div><div class="v" id="sJoin">0</div><div class="s" id="sJoinNew">0 new</div></div>
+    </section>
+
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-tab="booking" role="tab">🛠️ Bookings <b id="tB">0</b></button>
+      <button class="tab" data-tab="customer" role="tab">👥 Customers <b id="tC">0</b></button>
+      <button class="tab" data-tab="join" role="tab">🤝 Partners <b id="tJ">0</b></button>
+    </div>
+
+    <div class="toolbar">
+      <div class="search">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search ref no, name, phone, area…" autocomplete="off" />
+        <button class="clear" id="qClear" hidden aria-label="Clear">✕</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <button class="btn ghost" id="exportBtn" title="Download as Excel / CSV">⬇ Export</button>
+    </div>
+
+    <div class="result-info" id="resultInfo"></div>
+    <section class="list" id="list">
+      <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+  const $ = id => document.getElementById(id);
+  const CONTACT_NUMBER = '7639396839';
+  const STATUSES = {
+    booking: ['New', 'Confirmed', 'Completed', 'Cancelled'],
+    join:    ['New', 'Contacted', 'Selected', 'Rejected']
+  };
+
+  let fb;
+  try { fb = await import('./firebase.js'); }
+  catch (e) {
+    $('boot').hidden = true; $('loginView').hidden = false;
+    $('loginErr').textContent = 'Could not connect. Check your internet and reload.';
+    throw e;
+  }
+
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmtPhone = p => p ? '+91 ' + String(p).replace(/(\d{5})(\d{5})/, '$1 $2') : '';
+  const sameDay = (a, b) => a.toDateString() === b.toDateString();
+  function ago(d) {
+    const s = (Date.now() - d.getTime()) / 1000;
+    if (s < 60) return 'just now';
+    if (s < 3600) return Math.floor(s / 60) + ' min ago';
+    if (s < 86400) return Math.floor(s / 3600) + ' hr ago';
+    if (s < 604800) return Math.floor(s / 86400) + ' d ago';
+    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  function toast(html) {
+    const t = $('toast'); t.innerHTML = html; t.classList.add('show');
+    clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 3500);
+  }
+  function beep() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination); o.frequency.value = 880; g.gain.value = .08;
+      o.start(); o.stop(ctx.currentTime + .18);
+    } catch {}
+  }
+
+  /* ---------------- Login (name + mobile number) ---------------- */
+  function showApp() { $('boot').hidden = true; $('loginView').hidden = true; $('appView').hidden = false; startApp(); }
+  function showLogin() { $('boot').hidden = true; $('appView').hidden = true; $('loginView').hidden = false; setTimeout(() => $('lName').focus(), 50); }
+  let fails = 0;
+  $('lPhone').addEventListener('input', e => e.target.value = e.target.value.replace(/\D/g, ''));
+  $('loginForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const name = $('lName').value.trim(), phone = $('lPhone').value.trim();
+    $('loginErr').textContent = '';
+    if (!name || phone.length !== 10) { $('loginErr').textContent = 'Enter your name and 10-digit mobile number.'; return; }
+    $('loginBtn').disabled = true; $('loginBtn').textContent = 'Checking…';
+    await new Promise(r => setTimeout(r, 400 + fails * 700));   // slows down guessing
+    if (await fb.adminLogin(name, phone)) { fails = 0; showApp(); }
+    else { fails++; $('loginErr').textContent = 'Wrong name or mobile number.'; }
+    $('loginBtn').disabled = false; $('loginBtn').textContent = 'Login';
+  });
+  $('logoutBtn').onclick = () => { fb.logout(); location.reload(); };
+
+  /* ---------------- Data ---------------- */
+  const unsubs = [];
+  const data = { booking: [], join: [], customer: [] };
+  const state = { tab: 'booking', q: '', status: 'All', loaded: { booking: false, join: false, customer: false }, fresh: new Set() };
+  let started = false;
+
+  function startApp() {
+    if (started) return; started = true;
+    $('today').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    renderChips();
+    ['booking', 'customer', 'join'].forEach(kind => {
+      unsubs.push(fb.listen(kind, (rows, changes) => {
+        if (state.loaded[kind]) {
+          changes.filter(c => c.type === 'added' && !c.doc.metadata.hasPendingWrites).forEach(c => {
+            const r = c.doc.data();
+            state.fresh.add(c.doc.id);
+            toast(kind === 'booking' ? `🔔 New booking <b>${esc(c.doc.id)}</b> — ${esc(r.name)} (${esc(r.service)})`
+              : kind === 'customer' ? `👥 New customer <b>${esc(r.name)}</b> — ${fmtPhone(r.phone)}`
+              : `🤝 New partner request <b>${esc(c.doc.id)}</b> — ${esc(r.name)}`);
+            if (kind !== 'customer') beep();
+          });
+        }
+        data[kind] = rows; state.loaded[kind] = true;
+        $('live').classList.remove('off'); $('alert').hidden = true;
+        render();
+      }, err => {
+        console.error(err);
+        $('live').classList.add('off');
+        $('alert').hidden = false;
+        $('alert').innerHTML = err.code === 'permission-denied'
+          ? '<b>Permission denied.</b> Publish the rules in <code>firestore.rules</code> (Firebase Console → Firestore Database → Rules → Publish).'
+          : '<b>Could not load data.</b> ' + esc(err.message);
+        state.loaded[kind] = true; render();
+      }));
+    });
+    setInterval(render, 60000); // refresh "x min ago"
+  }
+
+  /* ---------------- UI ---------------- */
+  document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+    state.tab = t.dataset.tab; state.status = 'All'; renderChips(); render();
+  });
+  $('q').addEventListener('input', e => { state.q = e.target.value.trim().toLowerCase(); $('qClear').hidden = !state.q; render(); });
+  $('qClear').onclick = () => { $('q').value = ''; state.q = ''; $('qClear').hidden = true; render(); $('q').focus(); };
+
+  function renderChips() {
+    $('chips').hidden = state.tab === 'customer';
+    if (state.tab === 'customer') return;
+    $('chips').innerHTML = ['All', ...STATUSES[state.tab]].map(s =>
+      `<button class="chip ${s === state.status ? 'on' : ''}" data-s="${s}">${s}</button>`).join('');
+    $('chips').querySelectorAll('.chip').forEach(c => c.onclick = () => { state.status = c.dataset.s; renderChips(); render(); });
+  }
+
+  function filtered() {
+    const q = state.q;
+    return data[state.tab].filter(r => {
+      if (state.tab !== 'customer' && state.status !== 'All' && r.status !== state.status) return false;
+      if (!q) return true;
+      const hay = [r.ref, r.id, r.name, r.phone, r.area, r.pincode, r.service, r.skill, r.address].join(' ').toLowerCase();
+      return hay.includes(q) || hay.replace(/-/g, '').includes(q.replace(/-/g, ''));
+    });
+  }
+
+  function renderStats() {
+    const b = data.booking, j = data.join, now = new Date();
+    $('sTotal').textContent = b.length;
+    $('sNew').textContent = b.filter(r => r.status === 'New').length;
+    $('sToday').textContent = b.filter(r => sameDay(r.createdAt, now)).length;
+    $('sJoin').textContent = j.length;
+    $('sJoinNew').textContent = j.filter(r => r.status === 'New').length + ' new';
+    const c = data.customer;
+    $('sCust').textContent = c.length;
+    $('sCustNew').textContent = c.filter(r => sameDay(r.createdAt, now)).length + ' joined today';
+    $('tB').textContent = b.length; $('tJ').textContent = j.length; $('tC').textContent = c.length;
+    const n = b.filter(r => r.status === 'New').length + j.filter(r => r.status === 'New').length;
+    document.title = (n ? `(${n}) ` : '') + 'TSY Admin Panel';
+  }
+
+  function customerMessage(kind, r) {
+    return kind === 'booking'
+      ? `Hello ${r.name},\n\nYour *TSY Services* booking is *confirmed* ✅\n\n*Ref No:* ${r.ref}\n*Service:* ${r.service}\n*Date:* ${r.dateLabel || r.date} (${r.time})\n*${r.addressLabel || 'Address'}:* ${r.address}, ${r.area} - ${r.pincode}\n${(r.details || []).map(d => `*${d.label}:* ${d.value}`).join('\n')}\n\nOur expert will contact you shortly.\nFor enquiries call +91 ${CONTACT_NUMBER}.\n\n– TSY Services`
+      : `Hello ${r.name},\n\nThank you for applying to join *TSY Services* 🤝\n*Ref No:* ${r.ref}\n*Skill:* ${r.skill}\n\nOur team will call you soon for the next steps.\n\n– TSY Services`;
+  }
+
+  function customerCard(r) {
+    const n = r.bookings || 0;
+    return `
+      <article class="rec ${state.fresh.has(r.id) ? 'fresh' : ''}" data-id="${esc(r.id)}">
+        <div class="rec-top">
+          <span class="avatar">${esc((r.name || '?').trim()[0].toUpperCase())}</span>
+          <div><h3 style="margin:0">${esc(r.name)}</h3></div>
+          <span class="ago" title="Joined ${r.createdAt.toLocaleString('en-IN')}">joined ${ago(r.createdAt)}</span>
+        </div>
+        <div class="info">
+          <div><i>📞</i><a href="tel:+91${esc(r.phone)}">${fmtPhone(r.phone)}</a></div>
+          ${r.address ? `<div><i>📍</i><span>${esc(r.address)}<br><b>${esc(r.area)}</b> – ${esc(r.pincode)}</span></div>` : ''}
+          <div><i>🧾</i><span><span class="cust-count">${n} booking${n === 1 ? '' : 's'}</span>${r.lastBookingAt ? ` · last ${ago(r.lastBookingAt)}` : ''}</span></div>
+        </div>
+        <div class="actions">
+          <a class="act" href="tel:+91${esc(r.phone)}">📞 Call</a>
+          <button class="act wa" data-wa>💬 WhatsApp</button>
+          ${n ? `<button class="act" data-bk>🧾 View bookings</button>` : ''}
+        </div>
+      </article>`;
+  }
+
+  function card(kind, r) {
+    if (kind === 'customer') return customerCard(r);
+    const st = STATUSES[kind];
+    const waText = kind === 'booking' ? (r.status === 'New' ? 'Confirm on WhatsApp' : 'WhatsApp') : (r.status === 'New' ? 'Contact on WhatsApp' : 'WhatsApp');
+    const details = Array.isArray(r.details) ? r.details : [];
+    const drop = details.find(d => /^drop/i.test(d.label));
+    const addrLabel = r.addressLabel && r.addressLabel !== 'Full address' ? `<b>${esc(r.addressLabel)}:</b> ` : '';
+    const rows = kind === 'booking' ? `
+        <div><i>📞</i><a href="tel:+91${esc(r.phone)}">${fmtPhone(r.phone)}</a></div>
+        <div><i>📍</i><span>${addrLabel}${esc(r.address)}${drop ? '' : `<br><b>${esc(r.area)}</b> – ${esc(r.pincode)}`}</span></div>
+        ${drop ? `<div><i>🏁</i><span><b>${esc(drop.label)}:</b> ${esc(drop.value)}<br><b>${esc(r.area)}</b> – ${esc(r.pincode)}</span></div>` : ''}
+        <div><i>📅</i><span>${esc(r.dateLabel || r.date)} · ${esc(r.time)}</span></div>
+        ${details.filter(d => d !== drop).map(d => `<div><i>▸</i><span><b>${esc(d.label)}:</b> ${esc(d.value)}</span></div>`).join('')}`
+      : `
+        <div><i>📞</i><a href="tel:+91${esc(r.phone)}">${fmtPhone(r.phone)}</a></div>
+        <div><i>👤</i><span>Age ${esc(r.age)} · ${esc(r.experience)} experience</span></div>
+        <div><i>📍</i><span><b>${esc(r.area)}</b> – ${esc(r.pincode)}</span></div>
+        <div><i>🛵</i><span>${esc(r.vehicle)} · ID: ${esc(r.idproof)}</span></div>`;
+    const note = kind === 'booking' ? r.notes : r.about;
+    return `
+      <article class="rec ${state.fresh.has(r.id) ? 'fresh' : ''}" data-id="${esc(r.id)}">
+        <div class="rec-top">
+          <span class="ref" data-copy="${esc(r.ref || r.id)}" title="Copy reference">${esc(r.ref || r.id)}</span>
+          <span class="badge st-${esc(r.status)}">${esc(r.status)}</span>
+          <span class="ago" title="${r.createdAt.toLocaleString('en-IN')}">${ago(r.createdAt)}</span>
+        </div>
+        <h3>${esc(kind === 'booking' ? r.service : r.skill)}<small>${esc(r.name)}</small></h3>
+        <div class="info">${rows}</div>
+        ${note ? `<div class="note">📝 ${esc(note)}</div>` : ''}
+        <div class="actions">
+          <a class="act" href="tel:+91${esc(r.phone)}">📞 Call</a>
+          <button class="act wa" data-wa>💬 ${waText}</button>
+          <select class="status-sel" data-status aria-label="Status">
+            ${st.map(s => `<option ${s === r.status ? 'selected' : ''}>${s}</option>`).join('')}
+          </select>
+        </div>
+      </article>`;
+  }
+
+  function render() {
+    renderStats();
+    const kind = state.tab;
+    if (!state.loaded[kind]) return;
+    const rows = filtered(), total = data[kind].length;
+    const word = { booking: 'booking', customer: 'customer', join: 'partner request' }[kind];
+    $('resultInfo').textContent = state.q || (kind !== 'customer' && state.status !== 'All')
+      ? `Showing ${rows.length} of ${total}` : `${total} ${word}${total === 1 ? '' : 's'}`;
+    $('list').innerHTML = rows.length ? rows.map(r => card(kind, r)).join('') :
+      `<div class="empty" style="grid-column:1/-1"><b>${state.q ? '🔍' : '📭'}</b>${
+        state.q ? `No results for “${esc(state.q)}”` : `No ${word}s yet.`}</div>`;
+  }
+
+  // One listener for all card buttons
+  $('list').addEventListener('click', async e => {
+    const recEl = e.target.closest('.rec'); if (!recEl) return;
+    const kind = state.tab, r = data[kind].find(x => x.id === recEl.dataset.id); if (!r) return;
+    if (e.target.closest('[data-copy]')) {
+      navigator.clipboard?.writeText(r.ref || r.id); toast(`Copied <b>${esc(r.ref || r.id)}</b>`);
+    } else if (kind === 'customer' && e.target.closest('[data-wa]')) {
+      window.open(`https://wa.me/91${r.phone}?text=${encodeURIComponent(`Hello ${r.name},\n\nThank you for choosing *TSY Services* 🙏\n\n– TSY Services`)}`, '_blank');
+    } else if (e.target.closest('[data-bk]')) {
+      document.querySelector('.tab[data-tab="booking"]').click();
+      $('q').value = r.phone; state.q = r.phone; $('qClear').hidden = false; render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (e.target.closest('[data-wa]')) {
+      window.open(`https://wa.me/91${r.phone}?text=${encodeURIComponent(customerMessage(kind, r))}`, '_blank');
+      if (r.status === 'New') {
+        const next = kind === 'booking' ? 'Confirmed' : 'Contacted';
+        try { await fb.setStatus(kind, r.id, next); toast(`<b>${esc(r.ref)}</b> marked as ${next}`); } catch (err) { toast('Could not update status'); }
+      }
+    }
+  });
+  $('list').addEventListener('change', async e => {
+    const sel = e.target.closest('[data-status]'); if (!sel) return;
+    const id = sel.closest('.rec').dataset.id;
+    try { await fb.setStatus(state.tab, id, sel.value); toast(`Status changed to <b>${esc(sel.value)}</b>`); }
+    catch (err) { toast('Could not update status'); render(); }
+  });
+
+  // Export the current list as CSV (opens in Excel)
+  $('exportBtn').onclick = () => {
+    const kind = state.tab, rows = filtered();
+    if (!rows.length) return toast('Nothing to export');
+    const cols = kind === 'booking'
+      ? ['ref', 'status', 'service', 'name', 'phone', 'address', 'area', 'pincode', 'date', 'time', 'details', 'notes']
+      : kind === 'customer' ? ['name', 'phone', 'bookings', 'address', 'area', 'pincode']
+      : ['ref', 'status', 'skill', 'name', 'phone', 'age', 'experience', 'area', 'pincode', 'vehicle', 'idproof', 'about'];
+    const cell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const csv = [['created', ...cols].join(','),
+      ...rows.map(r => [r.createdAt.toLocaleString('en-IN'), ...cols.map(c => c === 'details' ? (r.details || []).map(d => `${d.label}: ${d.value}`).join('; ') : r[c])].map(cell).join(','))].join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = `tsy-${{ booking: 'bookings', customer: 'customers', join: 'partners' }[kind]}-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click(); URL.revokeObjectURL(a.href);
+  };
+
+  // Start: open the panel if already logged in on this device, else show the login.
+  fb.isLoggedIn() ? showApp() : showLogin();
+</script>
+</body>
+</html>
